@@ -522,7 +522,7 @@
   <button id="tab-more"><svg viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="18.5" cy="12" r="1.2"/></svg>More<span id="moreDot" class="hidden dot"></span></button>
 </nav>
 
-<footer>Training · 28 Nov 2026 · app v15</footer>
+<footer>Training · 28 Nov 2026 · app v15.1</footer>
 
 <script>
 "use strict";
@@ -598,11 +598,74 @@ const BOXJUMP = {id:"boxjump", n:"Box jump (step down)", rx:"3×3 · max intent"
   gate:{k:"knee",lvl:2,act:"Skip. The hip thrust alone today."},
   how:"About a minute after each hip-thrust set: three jumps onto a box, each one a full reset, as high and fast as you can, landing softly in a half squat. Step down, never jump down. Pick the height you land on in a half squat, not a deep one: a higher box that you can only reach by tucking the knees measures hip flexibility, not jump. No box free: skip it, the hip thrust is the lift.",
   cue:"Arms back, then throw them up. Land quiet, knees over toes."};
+/* v15.1 (28 Nov 2026, his call after the body-composition talk): more muscle from the same 3–4 sessions. Three levers,
+   in his order: (1) more sets in the same minutes: the upper days run as tri-sets at one station (bench: row, press,
+   Copenhagen; low pulley: lateral, triceps, curl) and the posterior day gets ONE upper lift, an inverted row in the RDL
+   rests at the same rack (pulling, so pull:push rises, and it costs a Monday volleyball evening nothing); (2) effort:
+   isolation and machine work ends near or at failure, with a drop set on the last set of the pulldown, the lateral raise
+   and the rear delts; the knee- and back-loaded lifts stay at RIR 2; (3) stretch: variants that load the muscle long
+   (seated leg curl on B weeks, the cable curl with the arm behind the body, laterals with the cable behind, full stretch
+   on rows and pulldowns). "drop:true" adds a drop set after the last work set (about 75% of the load, to failure). */
+const SEATEDCURL = {id:"seatedcurl", n:"Seated leg curl — per leg", rx:"3×8–10 / leg · RIR 1, last set to failure", type:"wr", st:2.5, start:{w:15,r:8},
+  seed:{from:"lyingcurl", p:1, what:"lying curl"}, r:true, cls:"legs", grp:"hams",
+  gate:{k:"rs",lvl:2,act:"Right leg to 2 sets at RIR 3, slow and controlled, nothing to failure."},
+  how:"The B-week variant of the lying curl (28 Nov 2026). Seated, the hip is bent, so the hamstring works at a longer length, and that is where it grows more: in the comparison study the seated curl built clearly more hamstring than the lying one in the same weeks. One leg at a time, right first: kg = the stack for one leg. Thigh pad snug, lean the torso slightly forward for more stretch, control the way up. For your right leg, the graft side, this is the most direct hamstring builder in the program.",
+  cue:"Lean forward a touch, pull the heel under, 3 s back up. Right first."};
+const INVROW = {id:"invrow", n:"Inverted row (rack bar)", rx:"3×8–12 · last set to failure", type:"reps", start:{r:10}, cls:"pull", rest:90,
+  lv:{lbl:"Set-up", ask:"tap how you set it up", opts:[["knees","knees bent"],["straight","legs straight"],["feet","feet on a bench"]]},
+  how:"Your one upper lift on the posterior day (28 Nov 2026), done in the RDL rests at the same rack: set a bar (or the Smith bar) at hip height, hang under it with straight arms and a straight body, pull the chest to the bar, lower all the way to a full hang. It adds a pulling session to the week at zero extra minutes, and pulling is what the shoulder wants before an evening of volleyball. Progression is the set-up: 12 reps with knees bent, then legs straight at 8, then feet on a bench. On a B week, do the B-stance RDL with dumbbells so the rack bar stays free.",
+  cue:"Body stiff as a plank, chest to the bar, all the way down every rep."};
+const BAYESCURL = {id:"bayes-curl", n:"Cable curl, arm behind the body — one arm", rx:"3×10–12 / side · last set to failure", type:"wr", st:2.5, start:{w:7.5,r:10}, r:true, cls:"pull", rest:45,
+  how:"Same low pulley and D-handle as the laterals and triceps: face away from the stack, step forward until the arm hangs slightly behind the body, curl without letting the elbow drift forward. The arm behind the body stretches the long head of the biceps under load, the position it grows best in. kg = the stack for one arm. Your second biceps exposure of the week, next to Wednesday's barbell curl.",
+  cue:"Elbow stays back by the ribs; full stretch at the bottom, squeeze at the top."};
+/* Upper · horizontal, both weeks: the bench tri-set and the low-pulley tri-set. Only the press differs (incline A, flat B). */
+function horizBlocks(week){
+  const A=week==="A";
+  return [
+    {label:"Warm-up", items:[
+      HANG, PULLUP_PRACTICE,
+      {n:"Band shoulder prep + cuff ER", rx:"2×12", type:"none", cue:"Full cuff prep before any pressing."},
+      FACEPULL]},
+    {label:"Leg lead", items:[ A ?
+      {id:"lyingcurl", n:"Lying hamstring curl — per leg", rx:"3×8–10 / leg · RIR 1, last set to failure", type:"wr", st:2.5, start:{w:15,r:8}, r:true, cls:"legs", grp:"hams",
+       gate:{k:"rs",lvl:2,act:"Right leg to 2 sets at RIR 3, no eccentric emphasis."},
+       how:"Right leg first, stack setting = per-leg load. The right hamstring is the structure with the longest injury history and it was getting one exposure a fortnight; this makes it two a week. Quick, machine-based, no soreness that reaches Monday. A small pillow or a bent hip on the pad puts the hamstring a little longer.",
+       cue:"Hips pinned to the pad — the right hamstring does its own work."} : SEATEDCURL]},
+    {label:"One incline bench · tri-set", main:true, superset:true, items:[
+      {id:"csrow", n:"Chest-supported single-arm DB row", rx:"3×8–10 / side · RIR 1", type:"wr", st:2, start:{w:24,r:8}, r:true, cls:"pull",
+       how:"Chest down on the ~30° incline bench, row one DB, arms alternating with no rest between them (your find). At the bottom let the shoulder blade slide forward round the ribs: that full stretch is where the upper back grows. Then the press, then the Copenhagens, then back to the row: each muscle still gets 2–3 minutes, but the session does three exercises in the time of one. kg = one DB.",
+       cue:"Full reach at the bottom, row to the hip pocket, 1 s squeeze. Right first."},
+      A ? {id:"incline-press", n:"Incline DB press", rx:"3×6–8 · RIR 1", type:"wr", st:2, start:{w:16,r:6}, cls:"push",
+       gate:{k:"sh",lvl:2,act:"Skip, or neutral-grip and light with a shorter range. No pain, ever."},
+       how:"The same bench, sat up: ~30° (the second notch on most benches), press from a deep stretch at shoulder height to above the upper chest. kg = one DB.",
+       cue:"Elbows ~45° from the body; deep stretch, no bounce."}
+      : {id:"chest-press", n:"DB or machine chest press", rx:"3×6–8 · RIR 1", type:"wr", st:2, start:{w:20,r:6}, cls:"push",
+       gate:{k:"sh",lvl:2,act:"Machine, neutral grip, light — or skip."},
+       how:"Flat DB press on the bench beside the row bench (kg = one DB); let the DBs sink to a deep stretch at the chest. The machine is the fallback.",
+       cue:"Control the negative — deep stretch, no bounce."},
+      {id:"copenhagen", n:"Copenhagen plank", rx:"2×6–10 / side", type:"reps", start:{r:8}, r:true, cls:"core", rest:60, lv:{lbl:"Lever", ask:"tap the lever you used: knee or ankle", opts:[["short","knee (short)"],["long","ankle (long)"]]},
+       how:"Side plank with the top leg on the bench — inside of the knee (short lever: start here) or the ankle (long lever: harder); the bottom leg hangs free. ONE REP = lift the hips until the body is a straight line, hold 1 s, lower until the hip almost touches the floor. All reps on one side, then the other: that is one set. The lever is the progression: 10 reps a side on the knee, then the ankle at 6. The best-evidenced groin-injury insurance there is; use the short lever if the hip flexor pinches. Two rounds of the tri-set carry it; the third round is row and press only.",
+       cue:"Press the top inner thigh into the bench, hips tall at the top."}]},
+    {label:"One low pulley · tri-set", superset:true, items:[
+      {id:"cable-latraise", n:"Cable lateral raise — one arm", rx:"3×10–12 / side · last set to failure + drop set", type:"wr", st:2.5, start:{w:5,r:10}, r:true, cls:"push", drop:true,
+       gate:{k:"sh",lvl:2,act:"Half range, to shoulder height only, or skip."},
+       how:"Pulley at the bottom, D-handle in the far hand, the cable running BEHIND your body: that loads the side delt from the very bottom, where it is longest and dumbbells go slack. Raise to shoulder height. Last set to failure, then the drop set: one plate lighter (the app suggests it), straight on to failure again. The side delt is the most visible muscle of the beach-volleyball look and only gets this one exposure a week, so it gets the hardest work.",
+       cue:"Lead with the elbow, lean slightly away, no swing."},
+      {id:"oh-triceps", n:"Overhead cable triceps extension — one arm", rx:"3×10–12 / side · RIR 1", type:"wr", st:2.5, start:{w:5,r:10}, r:true, cls:"push",
+       how:"Same low pulley and D-handle: face away, handle behind the head, elbow up by the ear, extend overhead. One arm at a time — kg = the stack for one arm. The long head only gets its stretch overhead. RIR 1, not failure, while the elbow is on watch: if it stays quiet for three sessions, take the last set to failure too.",
+       cue:"Elbow fixed by the ear — only the forearm moves."},
+      BAYESCURL]},
+    {label:"Rear delts", opt:true, items:[
+      {id:"revpecdeck", n:"Reverse pec-deck (rear delts)", rx:"3×10–12 · last set to failure + drop set", type:"wr", st:2.5, start:{w:17.5,r:10}, cls:"pull", drop:true,
+       how:"Sit FACING the machine, chest on the pad, handles at shoulder height; sweep the arms wide and back. Last set to failure, then one plate lighter to failure again.",
+       cue:"Arms open like saloon doors — long arms, no shoulder-blade pinch."}]}
+  ];
+}
 
 const PROGRAM = {
 A:{days:[
   { id:"lower-power", day:"Lower · posterior", focus:"Hamstrings + hinge · concentric", sport:"Best: Mon morning, also on a volleyball Monday (concentric work, nothing to failure) · missed: Tue morning outside the padel weeks, else the weekend",
-    note:"The hamstring day: RDL, single-leg curls, back extension. Fast-recovering, nothing that makes DOMS. The hip thrust lives on Wednesday's vertical day, so if this one dies the hips are still covered.",
+    note:"The hamstring day: RDL with inverted rows in its rests (your one upper lift here), single-leg curls, back extension. Fast-recovering, nothing that makes DOMS. The hip thrust lives on Wednesday's vertical day, so if this one dies the hips are still covered.",
     blocks:[
       {label:"Warm-up", items:[
         {n:"Full-body stretch flow", rx:"~6–8 min", type:"none", cue:"Flow, don't force.", how:FLOW},
@@ -612,13 +675,14 @@ A:{days:[
          gate:{k:"lb",lvl:2,act:"Skip. Bracing hard at speed is the worst thing for an angry back."},
          how:"Same setup as the heavy hip thrust at roughly half the load; every rep as explosive as you can, full rest between sets. The only power work in the program: intent, not fatigue. Three sets, done in six minutes. Why not the full weight (your 10 Nov question)? The heavy sets are Wednesday's lead. Here the same movement at half the load and full speed trains the fast end of the jump and leaves nothing behind for Thursday. If the bar is already loaded heavier, strip it: a slow rep is a strength rep in the wrong place.",
          cue:"Intent is everything — if the bar slows, it's too heavy."}]},
-      {label:"Primary", main:true, items:[
+      {label:"Primary + one upper lift · superset", main:true, superset:true, items:[
         {id:"slrdl", n:"Single-leg RDL — 1 DB, rack-supported", rx:"3×8 / leg · RIR 2–3", type:"wr", st:2, start:{w:20,r:8}, r:true, cls:"legs", grp:"hams", ramp:true,
          gate:{k:"lb",lvl:2,act:"Skip — this is a loaded hinge. Do the lying curl for the hamstring instead."},
          how:"One dumbbell in the LEFT hand, RIGHT hand on the rack, right leg working (then mirror). It chases the right hamstring at long muscle length with level hips: the opposite-hand DB pulls you square, the rack hand removes the balance problem. kg = the one DB.",
-         cue:"Hips square like headlights; DB slides down the shin. Right leg first."}]},
+         cue:"Hips square like headlights; DB slides down the shin. Right leg first."},
+        INVROW]},
       {label:"Accessory", items:[
-        {id:"lyingcurl", n:"Lying hamstring curl — per leg", rx:"3×8–10 / leg · RIR 2", type:"wr", st:2.5, start:{w:15,r:8}, r:true, cls:"legs", grp:"hams",
+        {id:"lyingcurl", n:"Lying hamstring curl — per leg", rx:"3×8–10 / leg · RIR 1, last set to failure", type:"wr", st:2.5, start:{w:15,r:8}, r:true, cls:"legs", grp:"hams",
          gate:{k:"rs",lvl:2,act:"Right leg to 2 sets at RIR 3, no eccentric emphasis."},
          how:"One leg at a time so the left can't hide the right. Log the stack setting — that IS the per-leg load. Right first; if it lags, it gets the extra set. Almost no spinal load, so this stays in when the back is sore. Also opens the weekend horizontal day, so the hamstring gets two exposures a week.",
          cue:"Hips pinned to the pad — the right hamstring does its own work."}]},
@@ -635,7 +699,7 @@ A:{days:[
     ]},
 
   { id:"upper-vert", day:"Upper · vertical", focus:"Hip thrust lead · vertical pull + press", sport:"Best: Wed morning. Hip thrusts are concentric, so a game tonight costs nothing · missed: Thu, Fri or the weekend",
-    note:"Hip thrust opens (the jump lift), then pull-ups and the barbell pair. ~30 min to the dashed line.",
+    note:"Hip thrust with box jumps opens (the jump lift), then pull-ups, the barbell pair and the pulldown with a drop set. The curl and the pulldown end at failure. ~35 min to the dashed line.",
     blocks:[
       {label:"Warm-up", items:[
         HANG,
@@ -653,56 +717,22 @@ A:{days:[
          how:"Full hang to chin over the bar, 2–3 min rest. Log your FIRST set — it's the one that tracks strength. Reps climb to 8 on that first set before any weight goes on; then +2.5 kg on a belt and back to 5. Adding weight at 5–6 reps would cut you to 2–3 reps a set — less practice, not more strength. kg = added load (0 = bodyweight, negative = assistance).",
          cue:"Set the shoulder blades down first, then pull the chest to the bar."}]},
       {label:"One barbell · superset", superset:true, items:[
-        {id:"ohp", n:"Overhead press (barbell)", rx:"3×6–8 · RIR 2", type:"wr", st:2.5, start:{w:25,r:6}, cls:"push",
+        {id:"ohp", n:"Overhead press (barbell)", rx:"3×6–8 · RIR 1", type:"wr", st:2.5, start:{w:25,r:6}, cls:"push",
          gate:{k:"sh",lvl:2,act:"No overhead pressing today. Add a set of face-pulls instead — pulling is the treatment."},
          how:"Standing barbell press, strength week: 6–8 reps. The shoulder has been quiet since early September and the press is moving (25 × 10 on 14 Oct), so load leads now: all three sets at 8, then +2.5 kg. Landmine is the fallback on a grumbly day.",
          cue:"Glutes tight, ribs down, bar over mid-foot at lockout."},
-        {id:"bb-curl", n:"Barbell curl (same bar)", rx:"3×8–10 · RIR 2", type:"wr", st:2.5, start:{w:20,r:8}, cls:"pull",
+        {id:"bb-curl", n:"Barbell curl (same bar)", rx:"3×8–10 · last set to failure", type:"wr", st:2.5, start:{w:20,r:8}, cls:"pull",
          how:"Same bar as the press — your design. The press is pulling ahead (25 vs 22.5 kg), so strip a small plate for the curl sets; it's still one station.",
          cue:"Elbows pinned to the ribs — curl it, don't swing it."}]},
       {label:"Vertical back-off", items:[
-        {id:"latpulldown", n:"Lat pulldown", rx:"3×8–10 · RIR 2", type:"wr", st:2.5, start:{w:50,r:8}, cls:"pull",
-         how:"Finishes the vertical pull the pull-ups can't yet exhaust. Same lift as elsewhere — one shared history. Core moved to the posterior day: with the hip thrust in front, nothing below this line was ever going to happen here.",
+        {id:"latpulldown", n:"Lat pulldown", rx:"3×8–10 · RIR 1 + drop set", type:"wr", st:2.5, start:{w:50,r:8}, cls:"pull", drop:true,
+         how:"Let the bar pull the arms fully up between reps, 1 s in the stretch: the lats grow most at that length. Last set into a drop set: about 25% lighter, straight on to failure. Finishes the vertical pull the pull-ups can't yet exhaust. Same lift as elsewhere — one shared history. Core moved to the posterior day: with the hip thrust in front, nothing below this line was ever going to happen here.",
          cue:"Chest tall, elbows down and back."}]}
     ]},
 
   { id:"upper-horiz", day:"Upper · horizontal", focus:"Hamstring lead · rows + horizontal press", sport:"Best: Sat or Sun — any time, the gym is quiet",
-    note:"Single-leg curls open (second hamstring exposure of the week, zero spinal load), then row, press, delts and arms. ~30 min to the dashed line.",
-    blocks:[
-      {label:"Warm-up", items:[
-        HANG, PULLUP_PRACTICE,
-        {n:"Band shoulder prep + cuff ER", rx:"2×12", type:"none", cue:"Full cuff prep before any pressing."},
-        FACEPULL]},
-      {label:"Leg lead", items:[
-        {id:"lyingcurl", n:"Lying hamstring curl — per leg", rx:"3×8–10 / leg · RIR 2", type:"wr", st:2.5, start:{w:15,r:8}, r:true, cls:"legs", grp:"hams",
-         gate:{k:"rs",lvl:2,act:"Right leg to 2 sets at RIR 3, no eccentric emphasis."},
-         how:"Right leg first, stack setting = per-leg load. The right hamstring is the structure with the longest injury history and it was getting one exposure a fortnight; this makes it two a week. Quick, machine-based, no soreness that reaches Monday.",
-         cue:"Hips pinned to the pad — the right hamstring does its own work."}]},
-      {label:"Primary", main:true, items:[
-        {id:"csrow", n:"Chest-supported single-arm DB row", rx:"3×8–10 / side · RIR 2", type:"wr", st:2, start:{w:24,r:8}, r:true, cls:"pull",
-         how:"Chest down on a ~30° incline bench, row one DB. Alternate arms with no rest in between — each arm rests while the other works, so it supersets itself (your find). No balance tax, no lower-back load. kg = one DB.",
-         cue:"Row to the hip pocket, 1 s squeeze. Right side first."}]},
-      {label:"One bench · superset", superset:true, items:[
-        {id:"incline-press", n:"Incline DB press", rx:"3×6–8 · RIR 2", type:"wr", st:2, start:{w:16,r:6}, cls:"push",
-         gate:{k:"sh",lvl:2,act:"Skip, or neutral-grip and light with a shorter range. No pain, ever."},
-         how:"Bench at ~30° (the second notch on most benches), press from shoulder height to above the upper chest. kg = one DB. Copenhagens go on the same bench in the rest.",
-         cue:"Elbows ~45° from the body; deep stretch, no bounce."},
-        {id:"copenhagen", n:"Copenhagen plank", rx:"2×6–10 / side", type:"reps", start:{r:8}, r:true, cls:"core", rest:90, lv:{lbl:"Lever", ask:"tap the lever you used: knee or ankle", opts:[["short","knee (short)"],["long","ankle (long)"]]},
-         how:"Side plank with the top leg on the bench — inside of the knee (short lever: start here) or the ankle (long lever: harder); the bottom leg hangs free. ONE REP = lift the hips until the body is a straight line, hold 1 s, lower until the hip almost touches the floor. All reps on one side, then the other: that is one set. The lever is the progression: 10 reps a side on the knee, then the ankle at 6. The best-evidenced groin-injury insurance there is; use the short lever if the hip flexor pinches. Same bench as the press, so it fills the press rest.",
-         cue:"Press the top inner thigh into the bench, hips tall at the top."}]},
-      {label:"One cable tower · superset", superset:true, items:[
-        {id:"cable-latraise", n:"Cable lateral raise — one arm", rx:"3×10–12 / side", type:"wr", st:2.5, start:{w:5,r:10}, r:true, cls:"push",
-         gate:{k:"sh",lvl:2,act:"Half range, to shoulder height only, or skip."},
-         how:"Pulley at the bottom, D-handle in the far hand so the cable crosses in front of you; raise to shoulder height. The cable keeps tension at the bottom where dumbbells go slack. Leave the pulley low — the triceps extension uses the same handle.",
-         cue:"Lead with the elbow, lean slightly away, no swing."},
-        {id:"oh-triceps", n:"Overhead cable triceps extension — one arm", rx:"3×10–12 / side", type:"wr", st:2.5, start:{w:5,r:10}, r:true, cls:"push",
-         how:"Same low pulley and D-handle: face away, handle behind the head, elbow up by the ear, extend overhead. One arm at a time — kg = the stack for one arm. The long head only gets its stretch overhead.",
-         cue:"Elbow fixed by the ear — only the forearm moves."}]},
-      {label:"Rear delts", opt:true, items:[
-        {id:"revpecdeck", n:"Reverse pec-deck (rear delts)", rx:"3×10–12", type:"wr", st:2.5, start:{w:17.5,r:10}, cls:"pull",
-         how:"Sit FACING the machine, chest on the pad, handles at shoulder height; sweep the arms wide and back.",
-         cue:"Arms open like saloon doors — long arms, no shoulder-blade pinch."}]}
-    ]},
+    note:"Single-leg curls open (second hamstring exposure of the week, zero spinal load), then two tri-sets: row, incline press and Copenhagen on one bench; lateral, triceps and curl on one low pulley. Isolation work ends at failure. ~40 min to the dashed line.",
+    blocks:horizBlocks("A")},
 
   { id:"lower-strength", day:"Lower · strength", focus:"Quad/tendon + the weekly deadlift", sport:"Best: Thu morning: 3 days after Monday's posterior, 2–3 days clear of a weekend game, 4 before Monday volleyball · missed: Fri, then the weekend",
     note:"The knee and hinge day: wall sit and TKE, then the Nordics (hamstrings first since 28 Nov, your call), split squat, the weekly deadlift with tib raises in its rests. ~40 min to the dashed line, so it fits a weekday morning; calves sit below it. It makes the soreness, which is why it is Thursday: clear of a weekend game and of Monday volleyball.",
@@ -729,7 +759,7 @@ A:{days:[
          cue:"Pull the slack out, chest up, push the floor away; bar stays on the legs."},
         TIB]},
       {label:"Calves", opt:true, items:[
-        {id:"calf-sl", n:"Single-leg calf raise — per foot", rx:"3×10–12 / foot", type:"wr", st:2.5, start:{w:17.5,r:10}, r:true, cls:"legs", rest:60,
+        {id:"calf-sl", n:"Single-leg calf raise — per foot", rx:"3×10–12 / foot · last set to failure", type:"wr", st:2.5, start:{w:17.5,r:10}, r:true, cls:"legs", rest:60,
          how:"One foot at a time so the left can't hide the right. Log the external load for ONE foot (DB in the working-side hand, other hand on the rack). Full range, pause the bottom stretch — ankle stiffness is jump return. Not comparable with the old two-foot numbers: your whole bodyweight is now on one leg.",
          cue:"Right foot first. Drive tall onto the big toe."}]},
       {label:"Power (knee-gated)", opt:true, items:[
@@ -741,7 +771,7 @@ A:{days:[
 ]},
 B:{days:[
   { id:"lower-power", day:"Lower · posterior", focus:"Hamstrings + hinge · concentric", sport:"Best: Mon morning, also on a volleyball Monday (concentric work, nothing to failure) · missed: Tue morning outside the padel weeks, else the weekend",
-    note:"Variant week of the hamstring day: B-stance RDL, single-leg curls, back extension; the same strength rep ranges as week A. Nothing here makes DOMS.",
+    note:"Variant week of the hamstring day: B-stance RDL with inverted rows in its rests, seated leg curls, back extension; the same strength rep ranges as week A. Nothing here makes DOMS.",
     blocks:[
       {label:"Warm-up", items:[
         {n:"Full-body stretch flow", rx:"~6–8 min", type:"none", cue:"Flow, don't force.", how:FLOW},
@@ -751,16 +781,14 @@ B:{days:[
          gate:{k:"lb",lvl:2,act:"Skip while the back is loud."},
          how:"Half your top weight, every rep driven as fast as possible, full rest. Six minutes of intent.",
          cue:"If the bar slows, it's too heavy."}]},
-      {label:"Primary", main:true, items:[
+      {label:"Primary + one upper lift · superset", main:true, superset:true, items:[
         {id:"bstance-rdl", n:"B-stance RDL", rx:"3×8 · RIR 2–3", type:"wr", st:2.5, start:{w:30,r:8}, seed:{from:"slrdl",p:1.5,what:"single-leg RDL (one DB)"}, r:true, cls:"legs", grp:"hams", ramp:true,
          gate:{k:"lb",lvl:2,act:"Skip — loaded hinge. Lying curls cover the hamstring today."},
-         how:"An RDL with the non-working foot half a step back on tiptoe, ~70% of the load on the front (right) leg. kg = the bar or both DBs. RIR 3 on purpose: the hamstring at length is the target, the back is along for the ride, and Thursday's deadlift is three days away.",
-         cue:"Hips back until the front hamstring pulls; squeeze the glute to stand."}]},
+         how:"An RDL with the non-working foot half a step back on tiptoe, ~70% of the load on the front (right) leg. kg = both DBs (the rack bar is for the inverted rows). RIR 3 on purpose: the hamstring at length is the target, the back is along for the ride, and Thursday's deadlift is three days away.",
+         cue:"Hips back until the front hamstring pulls; squeeze the glute to stand."},
+        INVROW]},
       {label:"Accessory", items:[
-        {id:"lyingcurl", n:"Lying hamstring curl — per leg", rx:"3×8–10 / leg · RIR 2", type:"wr", st:2.5, start:{w:15,r:8}, r:true, cls:"legs", grp:"hams",
-         gate:{k:"rs",lvl:2,act:"Right leg 2 sets at RIR 3."},
-         how:"Single leg, right first. Stack setting = per-leg load. Spine-safe, so it stays when the back is sore.",
-         cue:"Hips pinned — the right hamstring does its own work."}]},
+        SEATEDCURL]},
       {label:"Lower back", items:[
         {id:"backext", n:"45° back extension", rx:"2×12–15", type:"wradd", bwf:0.5, st:5, start:{w:5,r:12}, cls:"core", grp:"hinge",
          gate:{k:"lb",lvl:2,act:"Bodyweight, 2×15, short of full extension — but do it."},
@@ -792,55 +820,22 @@ B:{days:[
          how:"Same lift, 3 s on the way down every rep — more time under tension at long lat lengths, the B-week variant. Expect a rep or two fewer than week A. Log the first set. kg = added load (0 = bodyweight, negative = assistance).",
          cue:"Blades down first, pull, then lower for a slow three."}]},
       {label:"One barbell · superset", superset:true, items:[
-        {id:"ohp", n:"Overhead press (barbell)", rx:"3×6–8 · RIR 2", type:"wr", st:2.5, start:{w:25,r:6}, cls:"push",
+        {id:"ohp", n:"Overhead press (barbell)", rx:"3×6–8 · RIR 1", type:"wr", st:2.5, start:{w:25,r:6}, cls:"push",
          gate:{k:"sh",lvl:2,act:"No pressing. Extra face-pulls instead."},
          how:"Reps to the top of the range, then +2.5 kg. The shoulder has been quiet since early September and pressing feels strong — RIR 2 now.",
          cue:"Ribs down, no lean-back."},
-        {id:"bb-curl", n:"Barbell curl (same bar)", rx:"3×8–10 · RIR 2", type:"wr", st:2.5, start:{w:20,r:8}, cls:"pull",
+        {id:"bb-curl", n:"Barbell curl (same bar)", rx:"3×8–10 · last set to failure", type:"wr", st:2.5, start:{w:20,r:8}, cls:"pull",
          how:"Same bar, no re-plating.",
          cue:"Elbows pinned."}]},
       {label:"Vertical back-off", items:[
-        {id:"latpulldown", n:"Lat pulldown (wide)", rx:"3×8–10 · RIR 2", type:"wr", st:2.5, start:{w:50,r:8}, cls:"pull",
-         how:"Finishes what the pull-ups start. Core lives on the posterior day now.",
+        {id:"latpulldown", n:"Lat pulldown (wide)", rx:"3×8–10 · RIR 1 + drop set", type:"wr", st:2.5, start:{w:50,r:8}, cls:"pull", drop:true,
+         how:"Full stretch at the top of every rep; last set into a drop set (about 25% lighter, to failure). Finishes what the pull-ups start. Core lives on the posterior day now.",
          cue:"Chest tall — elbows down and back."}]}
     ]},
 
   { id:"upper-horiz", day:"Upper · horizontal", focus:"Hamstring lead · rows + horizontal press", sport:"Best: Sat or Sun — any time, the gym is quiet",
-    note:"Single-leg curls open, then the variant horizontal work (flat chest press instead of incline), still row-led, same strength rep ranges as week A. ~30 min to the dashed line.",
-    blocks:[
-      {label:"Warm-up", items:[
-        HANG, PULLUP_PRACTICE,
-        {n:"Band shoulder prep + cuff ER", rx:"2×12", type:"none"},
-        FACEPULL]},
-      {label:"Leg lead", items:[
-        {id:"lyingcurl", n:"Lying hamstring curl — per leg", rx:"3×8–10 / leg · RIR 2", type:"wr", st:2.5, start:{w:15,r:8}, r:true, cls:"legs", grp:"hams",
-         gate:{k:"rs",lvl:2,act:"Right leg 2 sets at RIR 3."},
-         how:"Right first, stack = per-leg load. The second hamstring exposure of the week; machine-based, no soreness that reaches Monday.",
-         cue:"Hips pinned — the right hamstring does its own work."}]},
-      {label:"Primary", main:true, items:[
-        {id:"csrow", n:"Chest-supported single-arm DB row", rx:"3×8–10 / side · RIR 2", type:"wr", st:2, start:{w:24,r:8}, r:true, cls:"pull",
-         how:"Chest on the ~30° incline bench, full stretch at the bottom. Alternate arms with no rest — each arm rests while the other works.",
-         cue:"Row to the hip pocket. Right first."}]},
-      {label:"One bench · superset", superset:true, items:[
-        {id:"chest-press", n:"DB or machine chest press", rx:"3×6–8 · RIR 2", type:"wr", st:2, start:{w:20,r:6}, cls:"push",
-         gate:{k:"sh",lvl:2,act:"Machine, neutral grip, light — or skip."},
-         how:"Flat bench, DBs (kg = one DB) — the machine is the fallback, but then the Copenhagen needs its own bench. Chase the stretch.",
-         cue:"Control the negative — no bounce."},
-        {id:"copenhagen", n:"Copenhagen plank", rx:"2×6–10 / side", type:"reps", start:{r:8}, r:true, cls:"core", rest:90, lv:{lbl:"Lever", ask:"tap the lever you used: knee or ankle", opts:[["short","knee (short)"],["long","ankle (long)"]]},
-         how:"Side plank with the top leg on the bench — inside of the knee (short lever: start here) or the ankle (long lever: harder); the bottom leg hangs free. ONE REP = lift the hips until the body is a straight line, hold 1 s, lower until the hip almost touches the floor. All reps on one side, then the other: that is one set. The lever is the progression: 10 reps a side on the knee, then the ankle at 6. The best-evidenced groin-injury insurance there is; use the short lever if the hip flexor pinches. Same bench as the press, so it fills the press rest.",
-         cue:"Hips tall at the top — shorten the lever if the hip flexor pinches."}]},
-      {label:"One cable tower · superset", superset:true, items:[
-        {id:"cable-latraise", n:"Cable lateral raise — one arm", rx:"3×10–12 / side", type:"wr", st:2.5, start:{w:5,r:10}, r:true, cls:"push",
-         gate:{k:"sh",lvl:2,act:"Half range or skip."},
-         how:"Low pulley, D-handle in the far hand; raise to shoulder height. Same handle for the triceps.",
-         cue:"Strict — constant tension, no swing."},
-        {id:"oh-triceps", n:"Overhead cable triceps extension — one arm", rx:"3×10–12 / side", type:"wr", st:2.5, start:{w:5,r:10}, r:true, cls:"push",
-         how:"Same low pulley: face away, elbow by the ear, extend overhead. kg = one arm.",
-         cue:"Elbow fixed — only the forearm moves."}]},
-      {label:"Rear delts", opt:true, items:[
-        {id:"revpecdeck", n:"Reverse pec-deck (rear delts)", rx:"3×10–12", type:"wr", st:2.5, start:{w:17.5,r:10}, cls:"pull",
-         cue:"Long arms, no pinch."}]}
-    ]},
+    note:"Seated leg curls open (the B-week stretch variant), then the same two tri-sets as week A with a flat chest press: row, press and Copenhagen on the benches; lateral, triceps and curl on one low pulley. ~40 min to the dashed line.",
+    blocks:horizBlocks("B")},
 
   { id:"lower-strength", day:"Lower · strength", focus:"Quad/tendon + the weekly deadlift", sport:"Best: Thu morning: 3 days after Monday's posterior, 2–3 days clear of a weekend game, 4 before Monday volleyball · missed: Fri, then the weekend",
     note:"Lunge-pattern variant week, same strength rep ranges as week A: tempo leg extension and TKE, then the Nordics (hamstrings first since 28 Nov), reverse lunge, the barbell deadlift with tib raises in its rests. ~40 min to the dashed line.",
@@ -869,7 +864,7 @@ B:{days:[
          cue:"Pull the slack out, chest up, push the floor away; bar stays on the legs."},
         TIB]},
       {label:"Calves", opt:true, items:[
-        {id:"calf-sl", n:"Single-leg calf raise — per foot", rx:"3×10–12 / foot", type:"wr", st:2.5, start:{w:17.5,r:10}, r:true, cls:"legs", rest:60, cue:"Right foot first. Pause the stretch."}]},
+        {id:"calf-sl", n:"Single-leg calf raise — per foot", rx:"3×10–12 / foot · last set to failure", type:"wr", st:2.5, start:{w:17.5,r:10}, r:true, cls:"legs", rest:60, cue:"Right foot first. Pause the stretch."}]},
       {label:"Power (knee-gated)", opt:true, items:[
         {id:"bound", n:"Lateral bound — stick the landing", rx:"3×4 / side", type:"reps", start:{r:4}, r:true, cls:"legs",
          gate:{k:"knee",lvl:2,act:"Skip."},
@@ -902,7 +897,7 @@ Object.keys(RETIRED).forEach(k => { if(!EXMETA[k]) EXMETA[k] = RETIRED[k]; });
    State
 ===================================================================== */
 const STORE_KEY = "mikkel_training_v2";
-const APP_VER = "v15";
+const APP_VER = "v15.1";
 
 function blankState(){
   return {logs:{}, bw:[], done:{}, notesArr:[], ready:{}, sessions:{}, acts:[], extra:{}, prac:{}, off:[], ideas:[],
@@ -1033,7 +1028,7 @@ function lvText(exId, v){
   const o=m.opts.find(x=>x[0]===String(v)); return m.lbl.toLowerCase()+" "+(o?o[1]:v);
 }
 function setsIn(e){ return e ? (e.sets && e.sets.length ? e.sets : [{w:e.w, r:e.r, ts:e.ts}]) : []; }
-function topOf(exId, sets){ let b=sets[0]; sets.forEach(x=>{ if(metric(exId,x)>metric(exId,b)) b=x; }); return b; }
+function topOf(exId, sets){ const w=sets.filter(x=>!x.d), a=w.length?w:sets; let b=a[0]; a.forEach(x=>{ if(metric(exId,x)>metric(exId,b)) b=x; }); return b; }
 /* work sets the rx prescribes: "3×6–8" → 3, "1–2×30–45 s" → 2, "2×15–20" → 2; a deload makes it 2 */
 function workSets(it){
   const m=String(it.rx||"").match(/^(\d+)(?:\s*[–-]\s*(\d+))?\s*×/); const n=m ? parseInt(m[2]||m[1]) : 3;
@@ -1043,8 +1038,8 @@ function workSets(it){
    other leg work 2, upper accessories 1.5, small and alternating-side work 1. Supersets: the last item carries the pair's
    rest, earlier items the walk to the partner (0 = no timer). */
 const REST={deadlift:180, hipthrust:150, "bstance-rdl":150, slrdl:120, pullup:150, rfess:120, revlunge:120, nordic:120,
-  "speed-hipthrust":90, latpulldown:90, "bb-curl":120, csrow:60, lyingcurl:60, copenhagen:90, "oh-triceps":60,
-  revpecdeck:60, backext:75, pallof:45, hangraise:60, hang:45, facepull:45, wallsit:60, tke:30, "legext-tempo":60,
+  "speed-hipthrust":90, latpulldown:90, "bb-curl":120, csrow:60, lyingcurl:60, seatedcurl:60, copenhagen:60, "oh-triceps":60,
+  revpecdeck:60, backext:75, invrow:90, "bayes-curl":45, pallof:45, hangraise:60, hang:45, facepull:45, wallsit:60, tke:30, "legext-tempo":60,
   "calf-sl":60, tib:150, bound:60, boxjump:90};
 function restFor(it, blk, ii){
   if(blk && blk.superset && typeof ii==="number" && ii<blk.items.length-1) return it.rest!=null ? it.rest : 0;
@@ -1339,7 +1334,7 @@ function target(it){
       /* v15, set-level days: the top set reached the top of the range but the last work set fell under the bottom.
          Hold the load until the last set stays in the range ("+2.5 kg when all three sets reach 8" was the rule on the
          cards all along; with only the top set logged the engine could not see it). */
-      const ws=ze.sets && ze.sets.length>1 ? ze.sets : null, ls=ws ? ws[ws.length-1] : null;
+      const wz=ze.sets ? ze.sets.filter(x=>!x.d) : [], ws=wz.length>1 ? wz : null, ls=ws ? ws[ws.length-1] : null;
       if(ze.r>=rr.hi && ls && ls.r!=null && ls.r<rr.lo && (ls.w||0)>=(ze.w||0) && it.type!=="wradd")
         t={w:ze.w, r:rr.hi, chip:"flat", txt:`→ aim ${ze.w} kg × ${rr.hi}`, why:`set ${ws.length} fell to ${ls.r}: same load until the last set stays in the range`};
       else if(ze.r>=rr.hi){
@@ -1411,7 +1406,7 @@ function seedFor(it){
    then one mild session (~92%). Alternating Bulgarian / reverse lunge or trap bar / sumo by week would otherwise
    ramp in at 85% every single time. */
 const FAMILY_STALE_DAYS=42;
-const FAMILY={rfess:"ssq", revlunge:"ssq", "trapbar-dl":"dl", "sumo-dl":"dl", deadlift:"dl", slrdl:"rdl", "bstance-rdl":"rdl", "incline-press":"hpress", "chest-press":"hpress"};
+const FAMILY={lyingcurl:"kcurl", seatedcurl:"kcurl", rfess:"ssq", revlunge:"ssq", "trapbar-dl":"dl", "sumo-dl":"dl", deadlift:"dl", slrdl:"rdl", "bstance-rdl":"rdl", "incline-press":"hpress", "chest-press":"hpress"};
 function famLastTs(id){
   const f=FAMILY[id], ids=f ? Object.keys(FAMILY).filter(k=>FAMILY[k]===f) : [id];
   return Math.max(0, ...ids.map(k=>{ const a=state.logs[k]||[]; return a.length ? a[a.length-1].ts : 0; }));
@@ -1650,10 +1645,10 @@ function dose(days){
   return out;
 }
 /* v13: did the leg lead actually open the upper sessions? Counted from the v12 install (4 Nov 2026). */
-const LEAD={"upper-vert":"hipthrust", "upper-horiz":"lyingcurl"}, LEAD_FROM="2026-11-04";
+const LEAD={"upper-vert":["hipthrust"], "upper-horiz":["lyingcurl","seatedcurl"]}, LEAD_FROM="2026-11-04";
 function leadCount(days){
   const since=[dateShift(days-1), LEAD_FROM].sort().pop(), ds=sessionDates().filter(d=>d>=since && LEAD[state.sessions[d]]);
-  return {done:ds.filter(d=>(state.logs[LEAD[state.sessions[d]]]||[]).some(e=>ymd(new Date(e.ts))===d)).length, of:ds.length};
+  return {done:ds.filter(d=>LEAD[state.sessions[d]].some(id=>(state.logs[id]||[]).some(e=>ymd(new Date(e.ts))===d))).length, of:ds.length};
 }
 /* Pull-up practice (3×3 easy on the six non-vertical sessions; 2×3 until 17 Nov 2026) is ticked, not logged; v12 records the tick dates. */
 function pracCount(days){
@@ -2045,7 +2040,7 @@ function renderDay(){
   let lineDrawn=false;
   d.blocks.forEach((blk,bi)=>{
     if(blk.opt && !lineDrawn){ lineDrawn=true; html+=`<div class="iftime"><span>If you have time</span></div>`; }
-    html+=`<div class="block ${blk.superset?"ss":""} ${blk.opt?"opt":""}"><p class="label">${blk.label}${blk.superset && !/superset/i.test(blk.label)?'<span class="ss-badge">Superset</span>':""}</p>`;
+    html+=`<div class="block ${blk.superset?"ss":""} ${blk.opt?"opt":""}"><p class="label">${blk.label}${blk.superset && !/superset|tri-set/i.test(blk.label)?'<span class="ss-badge">Superset</span>':""}</p>`;
     blk.items.forEach((it,ii)=>{ html+=exerciseHtml(d,blk,bi,it,ii); });
     html+=`</div>`;
   });
@@ -2328,17 +2323,24 @@ function exerciseHtml(d,blk,bi,it,ii,from){
     /* today's target prefills the wheels, so one tap logs the plan; after a set, the next set's suggestion does */
     const p0={ w: plan && plan.w!=null ? plan.w : (prevE && prevE.w!=null ? prevE.w : (start.w!=null ? start.w : 0)),
                r: plan && plan.r!=null ? plan.r : (start.r!=null ? start.r : (prevE ? prevE.r : 8)) };
-    const done=te ? setsIn(te) : [], n=workSets(it), nx=nextSet(it, done[done.length-1], p0);
+    const done=te ? setsIn(te) : [], n=workSets(it), nd=n+(it.drop?1:0), st=it.st||2.5;
+    let nx=nextSet(it, done[done.length-1], p0);
+    /* v15.1: after the last work set, a drop set at ~75% of it, to failure */
+    let dropTxt=" → failure";
+    if(it.drop && done.length===n && done.length){ const l=done[n-1], dw=Math.round((l.w||0)*0.75/st)*st;
+      /* at the lightest plate there is nothing to drop to: rest 15 s and go again (rest-pause) */
+      if(dw>=st && dw<(l.w||0)) nx={w:dw, r:l.r}; else { nx={w:l.w, r:Math.max(1, Math.round(l.r/2))}; dropTxt=" after 15 s rest → failure"; } }
     let sh="";
     if(it.ramp && p0.w>0 && !g){
       const st=it.st||2.5, rw=Math.max(st, Math.round(p0.w*0.6/st)*st), on=state.done[key+"|ramp"]===ymd();
       sh+=`<div class="set ${on?"logged":"later"}"><span class="sn">Ramp</span><span class="sv2">≈ ${rw} kg × 5</span><button class="tick ${on?"on":""}" data-ramp="${key}" aria-label="ramp set done"></button></div>`;
     }
-    for(let i=0;i<Math.max(n, done.length);i++){
+    for(let i=0;i<Math.max(nd, done.length);i++){
+      const lbl = it.drop && i===n ? "Drop" : `Set ${i+1}`;
       if(i<done.length){
-        const x=done[i], miss=rr && x.r!=null && x.r<rr.lo && it.type!=="sec" ? `<span class="miss">under ${rr.lo}</span>` : "";
-        sh+=`<div class="set logged"><span class="sn">Set ${i+1}</span><span class="sv2"><b>${fmtSet(it,x)}</b>${miss}</span><span class="ok">✓</span>${te && te.sets ? `<button data-setdel="${it.id}|${i}" aria-label="delete set ${i+1}">×</button>` : ""}</div>`;
-      } else sh+=`<div class="set ${i===done.length?"next":"later"}"><span class="sn">Set ${i+1}</span><span class="sv2">${fmtSet(it,nx)}</span></div>`;
+        const x=done[i], miss=rr && x.r!=null && x.r<rr.lo && it.type!=="sec" && !x.d ? `<span class="miss">under ${rr.lo}</span>` : "";
+        sh+=`<div class="set logged"><span class="sn">${lbl}</span><span class="sv2"><b>${fmtSet(it,x)}</b>${miss}</span><span class="ok">✓</span>${te && te.sets ? `<button data-setdel="${it.id}|${i}" aria-label="delete set ${i+1}">×</button>` : ""}</div>`;
+      } else sh+=`<div class="set ${i===done.length?"next":"later"}"><span class="sn">${lbl}</span><span class="sv2">${fmtSet(it,nx)}${lbl==="Drop"?dropTxt:""}</span></div>`;
     }
     inner+=`<div class="sets">${sh}</div>`;
     inner+=`<div class="log ${showW&&showR?"":"one"}" data-ex="${it.id}">`;
@@ -2350,7 +2352,7 @@ function exerciseHtml(d,blk,bi,it,ii,from){
         <button data-stp="-r" data-ex="${it.id}" aria-label="fewer ${unit}">−</button>
         <span class="sv">${wheelHtml(unit==="sec"?"s":"r", nx.r, it, "data-r", unit)}<span class="u">${unit.toUpperCase()}</span></span>
         <button data-stp="+r" data-ex="${it.id}" aria-label="more ${unit}">+</button></span>`;
-    inner+=`<button class="logbtn ${done.length>=n?"saved":""}" data-logbtn="${it.id}" data-key="${key}" data-rest="${rest}" data-n="${n}" data-st="${it.st||2.5}" data-step="${unit==="sec"?5:1}">${done.length>=n?"+ set":done.length?`Set ${done.length+1}`:"Log"}</button></div>`;
+    inner+=`<button class="logbtn ${done.length>=nd?"saved":""}" data-logbtn="${it.id}" data-key="${key}" data-rest="${rest}" data-n="${nd}" data-drop="${it.drop&&done.length===n?1:0}" data-st="${st}" data-step="${unit==="sec"?5:1}">${done.length>=nd?"+ set":it.drop&&done.length===n?"Drop":done.length?`Set ${done.length+1}`:"Log"}</button></div>`;
     if(it.lv){
       const cur = te && te.lv!=null ? te.lv : lvPick[it.id]!=null ? lvPick[it.id] : plan && plan.lv!=null ? plan.lv : prevE && prevE.lv!=null ? prevE.lv : null;
       inner+=`<div class="lvrow"><span class="lvl">${it.lv.lbl}</span><div class="opts">${it.lv.opts.map(([v,l])=>`<button data-lv="${it.id}|${v}" class="${cur!=null&&String(cur)===v?"on":""}">${l}</button>`).join("")}</div></div>`;
@@ -2403,6 +2405,7 @@ function onLog(e){
   const set={ts:Date.now()};
   if(wI) set.w=parseFloat(wI.value)||0;
   if(rI) set.r=parseInt(rI.value)||0;
+  if(btn.getAttribute("data-drop")==="1") set.d=1;
   logSet(id, set, btn.getAttribute("data-key"), parseInt(btn.getAttribute("data-rest"))||0, parseInt(btn.getAttribute("data-n"))||3);
 }
 /* One set into today's entry. The entry's w/r become the day's top set; the plan the card showed is kept on it. */
@@ -2427,7 +2430,7 @@ function logSet(id, set, key, rest, n){
   markSessionToday(PROGRAM[curWeek].days[curDay].id);
   if(key && te.sets.length>=n) state.done[key]=ymd();
   save();
-  if(rest>0){
+  if(rest>0 && !(it.drop && te.sets.length===n-1)){        /* straight into the drop set: no timer */
     const nxt = ctx && ctx.blk.superset && ctx.ii<ctx.blk.items.length-1 ? ctx.blk.items[ctx.ii+1] : null;
     startTimer(rest, nxt ? `→ ${nxt.n.split(" — ")[0]}` : `${(it.n||id).split(" — ")[0]}, set ${te.sets.length}`);
   }
@@ -2780,19 +2783,20 @@ document.getElementById("bwSave").onclick=()=>{
 /* v15: what the set-level days say. Counted from meta.setsFrom; days before it have the top set only and stay out. */
 function setLevelStats(days){
   if(!state.meta.setsFrom) return null;
-  const cut=Date.now()-days*864e5, drops=[], rests={main:[], acc:[]}, sugg={main:[], acc:[]}; let n=0, sets=0;
+  const cut=Date.now()-days*864e5, drops=[], rests={main:[], acc:[]}, sugg={main:[], acc:[]}; let n=0, sets=0, nDrop=0;
   const mainIds=new Set(); ["A","B"].forEach(w=>PROGRAM[w].days.forEach(d=>d.blocks.forEach(b=>{ if(b.main || b.label==="Leg lead") b.items.forEach(i=>i.id&&mainIds.add(i.id)); })));
   Object.keys(state.logs).forEach(id=>(state.logs[id]||[]).forEach(e=>{
     if(e.ts<cut || !e.sets || e.sets.length<2 || NOT_WORK.includes(id)) return;
-    n++; sets+=e.sets.length; drops.push((e.sets[e.sets.length-1].r||0)-(e.sets[0].r||0));
+    const wk=e.sets.filter(x=>!x.d); if(wk.length<2) return;
+    n++; sets+=e.sets.length; nDrop+=e.sets.length-wk.length; drops.push((wk[wk.length-1].r||0)-(wk[0].r||0));
     const k=mainIds.has(id)?"main":"acc", c=catalogItem(id), it=c?c.it:{id};
-    for(let i=1;i<e.sets.length;i++){ const g=(e.sets[i].ts-e.sets[i-1].ts)/1000; if(g>15 && g<900) rests[k].push(g); }
+    for(let i=1;i<e.sets.length;i++){ if(e.sets[i].d) continue; const g=(e.sets[i].ts-e.sets[i-1].ts)/1000; if(g>15 && g<900) rests[k].push(g); }
     sugg[k].push(REST[id]!=null?REST[id]:(k==="main"?150:90));
   }));
   if(!n) return `Set-level logging since ${state.meta.setsFrom}: no lift with 2+ sets in ${days} d yet`;
   const med=a=>{ const x=a.slice().sort((p,q)=>p-q); return x.length ? (x.length%2?x[(x.length-1)/2]:(x[x.length/2-1]+x[x.length/2])/2) : null; };
   const rs=k=>rests[k].length ? `${fmtRest(Math.round(med(rests[k])))} (suggested ${fmtRest(Math.round(med(sugg[k])))}, n=${rests[k].length})` : "–";
-  return `Set-level logging since ${state.meta.setsFrom}: ${n} lift-sessions with 2+ sets (${round1(sets/n)} sets each) · reps first → last set ${round1(drops.reduce((s,x)=>s+x,0)/n)} on average · rest between sets, median: main lifts ${rs("main")}, accessories ${rs("acc")}`;
+  return `Set-level logging since ${state.meta.setsFrom}: ${n} lift-sessions with 2+ sets (${round1(sets/n)} sets each${nDrop?`, ${nDrop} drop sets`:""}) · reps first → last work set ${round1(drops.reduce((s,x)=>s+x,0)/n)} on average · rest between sets, median: main lifts ${rs("main")}, accessories ${rs("acc")}`;
 }
 /* v15: sport feel against the gym. A lower-body session the same day or 1–2 days before vs none. */
 function sportFeel(days){
@@ -3180,7 +3184,7 @@ function mergeState(L, R, B){
    v13.3: on days a fresh week.json covers, an entry also has "start" and "end" (HH:MM, the slot from fitOn) and
    "fuel": true when the day has sport. Days the calendar does not cover keep the standing week and carry no times. */
 var PLAN_PATH="plan.json", PLAN_DAYS=14, _planP=Promise.resolve();
-const PLAN_SHORT={nordic:"Nordics", slrdl:"SL-RDL", "bstance-rdl":"B-stance RDL", hipthrust:"Hip thrust", lyingcurl:"Lying curl", rfess:"Bulgarian split squat", revlunge:"Reverse lunge"};
+const PLAN_SHORT={seatedcurl:"Seated curl", nordic:"Nordics", slrdl:"SL-RDL", "bstance-rdl":"B-stance RDL", hipthrust:"Hip thrust", lyingcurl:"Lying curl", rfess:"Bulgarian split squat", revlunge:"Reverse lunge"};
 const PLAN_DOW=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
 function weekOn(dstr){
   const bs=new Date(state.meta.blockStart+"T00:00:00"), w=Math.floor((new Date(dstr+"T12:00").getTime()-bs.getTime())/(7*864e5));
