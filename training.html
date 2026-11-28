@@ -522,7 +522,7 @@
   <button id="tab-more"><svg viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="18.5" cy="12" r="1.2"/></svg>More<span id="moreDot" class="hidden dot"></span></button>
 </nav>
 
-<footer>Training · 28 Nov 2026 · app v15.1</footer>
+<footer>Training · 28 Nov 2026 · app v15.2</footer>
 
 <script>
 "use strict";
@@ -897,7 +897,7 @@ Object.keys(RETIRED).forEach(k => { if(!EXMETA[k]) EXMETA[k] = RETIRED[k]; });
    State
 ===================================================================== */
 const STORE_KEY = "mikkel_training_v2";
-const APP_VER = "v15.1";
+const APP_VER = "v15.2";
 
 function blankState(){
   return {logs:{}, bw:[], done:{}, notesArr:[], ready:{}, sessions:{}, acts:[], extra:{}, prac:{}, off:[], ideas:[],
@@ -1529,6 +1529,7 @@ function phaseStart(p){
 }
 function phaseStartKg(p){ return phaseStart(p).kg; }
 function phaseTarget(p,dstr){ const s=phaseStart(p), w=Math.max(0,(new Date(dstr+"T12:00")-new Date(s.from+"T12:00"))/(7*864e5)); return s.kg+p.rate*w; }
+const SURPLUS_HOLD=false;
 function phaseStatus(dstr){
   dstr=dstr||ymd(); const p=phaseOn(dstr); if(!p) return null;
   const le=(state.bw||[]).length ? state.bw[state.bw.length-1] : null;
@@ -1537,7 +1538,9 @@ function phaseStatus(dstr){
   const stale=!le || daysSince(ymd(new Date(le.ts)))>=7;
   const verdict = dev==null ? "no weigh-in yet" : Math.abs(dev)<=0.5 ? "on track" : dev>0 ? (p.rate>0?"ahead: trim ~150 kcal if it holds two weeks":"behind: trim ~150 kcal") : (p.rate>0?"behind: add ~150 kcal":"ahead: ease off ~150 kcal");
   /* v13: a surplus without the training buys fat. Under 5 sessions in 14 days the gain phase says "hold". */
-  const sess14=sessionDates().filter(d=>d>dateShift(14,dstr) && d<=dstr).length, hold=p.rate>0 && sess14<5;
+  /* v15.2 (28 Nov 2026, his call): the surplus is NOT held back on low-session weeks any more; he eats big and wants the
+     gain phase running. SURPLUS_HOLD=true brings the v13 rule back (fewer than 5 sessions in 14 days → maintenance). */
+  const sess14=sessionDates().filter(d=>d>dateShift(14,dstr) && d<=dstr).length, hold=SURPLUS_HOLD && p.rate>0 && sess14<5;
   return {p, wk, t, start:phaseStartKg(p), le, dev, stale, verdict, sess14, hold};
 }
 
