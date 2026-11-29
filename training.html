@@ -279,6 +279,11 @@
   .daynotes .seg{margin-left:auto;background:var(--surface2);border-color:var(--line2);}
   .daynotes .seg button.on{background:var(--raised);}
   .daynotes .nhint{font-size:11.5px;color:var(--muted);margin:6px 0 0;}
+  .daynotes .nrow{display:flex;align-items:center;gap:10px;margin-top:8px;}
+  .daynotes .nrow .nhint{flex:1;margin:0;}
+  .daynotes .btn:disabled{opacity:.4;}
+  .set .eff{font-size:11px;color:var(--muted);white-space:nowrap;margin-right:8px;}
+  .effortbox{margin-top:8px;}
   .idea{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line2);font-size:13px;color:var(--txt2);}
   .idea:first-child{border-top:none;}
   .idea .it{flex:1;white-space:pre-wrap;}
@@ -338,6 +343,26 @@
   .stat .v{font-size:20px;font-weight:750;color:var(--txt);}
   .stat .v.gold{color:var(--gold);}
   .stat .k{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-top:3px;}
+  .stat .kd{font-size:10.5px;color:var(--muted);margin-top:2px;}
+  .klift{display:grid;grid-template-columns:1fr 104px 52px;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line2);}
+  .klift:first-child{border-top:none;}
+  .klift .kn{font-size:13px;color:var(--txt);font-weight:600;}
+  .klift .kd{font-size:11.5px;color:var(--muted);margin-top:1px;}
+  .klift .kc{text-align:right;font-size:13px;font-weight:700;}
+  .klift .kc small{display:block;font-size:10.5px;font-weight:500;color:var(--muted);}
+  .klift .kc.up{color:var(--ok);} .klift .kc.dn{color:var(--warn);} .klift .kc.flat{color:var(--muted);}
+  .klift svg{display:block;}
+  .drow,.daxis{display:grid;grid-template-columns:84px 1fr 58px;align-items:center;gap:10px;}
+  .drow{padding:5px 0;font-size:12.5px;}
+  .drow .dl{color:var(--txt2);}
+  .dtrack{position:relative;height:10px;border-radius:5px;background:var(--surface2);}
+  .dtrack i{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:var(--ok);}
+  .drow.low .dtrack i{background:var(--warn);}
+  .dtrack b{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:var(--txt);border-radius:1px;}
+  .drow .dv{text-align:right;color:var(--txt);font-weight:650;}
+  .drow .dv small{color:var(--muted);font-weight:500;}
+  .daxis{font-size:10.5px;color:var(--muted);margin-top:2px;}
+  .daxis .sc{display:flex;justify-content:space-between;}
   .bar{height:8px;border-radius:4px;background:var(--surface2);overflow:hidden;display:flex;margin-top:4px;gap:2px;}
   .bar i{display:block;height:100%;}
   .barlbl{display:flex;justify-content:space-between;font-size:12px;color:var(--txt2);margin-top:6px;font-variant-numeric:tabular-nums;}
@@ -392,17 +417,34 @@
   <section id="view-program"></section>
 
   <section id="view-trends" class="hidden">
+    <!-- v15.3 (his ask, 29 Nov: "just a bunch of small diagrams and not curated"). Three questions, in this order:
+         am I building (tiles, key lifts, body), am I doing enough (hard sets per muscle group, balance), am I holding up
+         (readiness against court load). Everything else is folded at the bottom. -->
     <div class="stats" id="statsBox"></div>
 
     <div class="panel">
-      <h3>Balance <small>· last 28 days</small></h3>
-      <div id="balanceBox"></div>
+      <h3>Key lifts <small>· one per pattern, last 6 months</small></h3>
+      <div id="keyLifts"></div>
+    </div>
+
+    <div class="panel">
+      <h3>Hard sets per week <small>· by muscle group, last 4 weeks</small></h3>
+      <div id="doseBox"></div>
+      <div id="balanceBox" style="margin-top:14px"></div>
       <div id="lowerBox" style="margin-top:12px"></div>
     </div>
 
     <div class="panel">
-      <h3>Weekly dose <small>· sets per structure</small></h3>
-      <div id="doseBox"></div>
+      <h3>Body <small>· weigh-ins as dots, the 7-day average as the line</small></h3>
+      <div id="phaseBox"></div>
+      <div class="bw">
+        <input id="bwInput" type="number" inputmode="decimal" step="0.1" placeholder="kg (scale only)">
+        <button class="btn" id="bwSave">Log</button>
+      </div>
+      <div class="chartbox" id="bwChart"></div>
+      <div id="bodyBox"></div>
+      <div class="chartbox" id="ffmChart"></div>
+      <div id="eatBox"></div>
     </div>
 
     <div class="panel">
@@ -421,22 +463,10 @@
       <div id="actTable" style="margin-top:8px"></div>
     </div>
 
-    <div class="panel">
-      <h3>Lift trends <small>· estimated 1RM</small></h3>
+    <details class="panel fold">
+      <summary><h3>All lifts <small>· estimated 1RM, first → last</small></h3></summary>
       <div id="liftTrends"></div>
-    </div>
-
-    <div class="panel">
-      <h3>Body <small>· weight weekly, a full scan every 1–2 weeks</small></h3>
-      <div id="phaseBox"></div>
-      <div class="bw">
-        <input id="bwInput" type="number" inputmode="decimal" step="0.1" placeholder="kg (scale only)">
-        <button class="btn" id="bwSave">Log</button>
-      </div>
-      <div class="chartbox" id="bwChart"></div>
-      <div id="bodyBox"></div>
-      <div id="eatBox"></div>
-    </div>
+    </details>
   </section>
 
   <section id="view-more" class="hidden">
@@ -522,7 +552,7 @@
   <button id="tab-more"><svg viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="18.5" cy="12" r="1.2"/></svg>More<span id="moreDot" class="hidden dot"></span></button>
 </nav>
 
-<footer>Training · 28 Nov 2026 · app v15.2</footer>
+<footer>Training · 29 Nov 2026 · app v15.3</footer>
 
 <script>
 "use strict";
@@ -567,6 +597,13 @@ const HANG = {id:"hang", n:"Bar hang", rx:"1–2×30–45 s", type:"sec", start:
 const FACEPULL = {id:"facepull", n:"Face-pull", rx:"2×15–20", type:"wr", st:2.5, start:{w:12.5,r:15}, cls:"pull",
   how:"Rope at face height, pull to the bridge of the nose until the rope ends pass your ears. Cuff and rear-delt prep, done first — which is how you already use it. The single best insurance policy an overhead athlete has. Not a lift to chase: reps to 20, then +2.5 kg.",
   cue:"Thumbs point behind you at the finish."};
+/* v15.3 (his description, 29 Nov): what he really does at the cable, written down so the card matches it. Warm-up dose
+   stops short of failure: a tired cuff centres the ball of the shoulder less well under the presses and pull-ups after it. */
+const CUFF = {n:"Cable cuff ER: at the side + 90/90", rx:"1–2×10–12 / side each · ~3 in reserve", type:"none",
+  cue:"2 s back on every rep; the shoulder blade stays still, only the forearm turns.",
+  how:"Your routine, at one cable with a D-handle. (1) At the side: pulley at elbow height, stand side-on with the working arm away from the stack, elbow bent 90° and tucked to the ribs (a rolled towel under it helps), turn the forearm out and back: about 5 kg × 10 a side. " +
+    "(2) 90/90: face the pulley set at about shoulder height, upper arm out to the side at shoulder height, elbow at 90°, forearm tipped forward toward the stack; rotate it up until it points at the ceiling: about 2.5 kg × 12 a side. That second one is the spiking position, the one that matters most for a volleyball shoulder. " +
+    "In the warm-up both stop about 3 reps short of failure: a tired cuff holds the ball of the shoulder less well under the presses and pull-ups that follow. If you want the to-failure sets you used to do at 2.5 kg, put them at the very end of the session. Add a rep before a plate; the 90/90 is the one to grow."};
 /* v11.4: pull-ups were 5–6 reps for three months at one exposure a week. Frequency is what moves a stuck
    pull-up, and you're already hanging from the bar at the start of every session — so the other three
    sessions get two easy sets there. Not logged: practice, not a workout. */
@@ -615,33 +652,46 @@ const INVROW = {id:"invrow", n:"Inverted row (rack bar)", rx:"3×8–12 · last 
   lv:{lbl:"Set-up", ask:"tap how you set it up", opts:[["knees","knees bent"],["straight","legs straight"],["feet","feet on a bench"]]},
   how:"Your one upper lift on the posterior day (28 Nov 2026), done in the RDL rests at the same rack: set a bar (or the Smith bar) at hip height, hang under it with straight arms and a straight body, pull the chest to the bar, lower all the way to a full hang. It adds a pulling session to the week at zero extra minutes, and pulling is what the shoulder wants before an evening of volleyball. Progression is the set-up: 12 reps with knees bent, then legs straight at 8, then feet on a bench. On a B week, do the B-stance RDL with dumbbells so the rack bar stays free.",
   cue:"Body stiff as a plank, chest to the bar, all the way down every rep."};
-const BAYESCURL = {id:"bayes-curl", n:"Cable curl, arm behind the body — one arm", rx:"3×10–12 / side · last set to failure", type:"wr", st:2.5, start:{w:7.5,r:10}, r:true, cls:"pull", rest:45,
+const BAYESCURL = {id:"bayes-curl", n:"Cable curl, arm behind the body — one arm", rx:"3×10–12 / side · last set to failure + drop set", type:"wr", st:2.5, start:{w:7.5,r:10}, r:true, cls:"pull", rest:45, drop:true,
   how:"Same low pulley and D-handle as the laterals and triceps: face away from the stack, step forward until the arm hangs slightly behind the body, curl without letting the elbow drift forward. The arm behind the body stretches the long head of the biceps under load, the position it grows best in. kg = the stack for one arm. Your second biceps exposure of the week, next to Wednesday's barbell curl.",
   cue:"Elbow stays back by the ribs; full stretch at the bottom, squeeze at the top."};
+/* v15.3 (his note, 29 Nov: "2.5 minutes of waiting while doing pull-ups seems really long ... back extensions? They are
+   right next to it"): the back extension rides in the pull-up rests. No shared muscle and no grip, so the pull-ups lose
+   nothing, and the low back, his canary, gets a second dose a week at no extra minutes. Two sets, one in each rest. */
+const BACKEXT_V = {id:"backext", n:"45° back extension", rx:"2×12–15", type:"wradd", bwf:0.5, st:5, start:{w:5,r:12}, cls:"core", grp:"hinge", rest:105,
+  gate:{k:"lb",lvl:2,act:"Bodyweight only, 2×15, short of full extension."},
+  how:"In the pull-up rests (your idea, 29 Nov): a pull-up set, straight to the bench for one set of back extensions, then the timer, then the next pull-up set. Two sets, one in each rest; the third pull-up set has none. Nothing is shared with the pull-up, so it costs the pull-ups nothing, and the low back gets its second dose of the week. Same lift and history as on the posterior day: kg = plate at the chest.",
+  cue:"Long spine, glutes to rise. Easy breathing: the next pull-up set is the priority."};
+/* v15.3: the calves ride in the split-squat rests (his 19 Nov idea: easy work as a superset with a main lift). Same DB and
+   the same corner of the gym, almost no overlap; below the line they rarely happened. Last set to failure, then a drop. */
+const CALF = {id:"calf-sl", n:"Single-leg calf raise — per foot", rx:"3×10–12 / foot · last set to failure + drop set", type:"wr", st:2.5, start:{w:17.5,r:10}, r:true, cls:"legs", rest:75, drop:true,
+  how:"In the split-squat rests: split squat both legs, calf raises both feet, then the timer. One foot at a time on a step, DB in the working-side hand, other hand on the rack; log the DB for ONE foot. Full range, pause the bottom stretch: ankle stiffness is jump return. Last set to failure, then the next DB down (the app suggests it) to failure again. Not comparable with the old two-foot numbers: your whole bodyweight is on one leg.",
+  cue:"Right foot first. Drive tall onto the big toe, 1 s in the stretch."};
 /* Upper · horizontal, both weeks: the bench tri-set and the low-pulley tri-set. Only the press differs (incline A, flat B). */
 function horizBlocks(week){
   const A=week==="A";
   return [
     {label:"Warm-up", items:[
       HANG, PULLUP_PRACTICE,
-      {n:"Band shoulder prep + cuff ER", rx:"2×12", type:"none", cue:"Full cuff prep before any pressing."},
+      CUFF,
       FACEPULL]},
     {label:"Leg lead", items:[ A ?
-      {id:"lyingcurl", n:"Lying hamstring curl — per leg", rx:"3×8–10 / leg · RIR 1, last set to failure", type:"wr", st:2.5, start:{w:15,r:8}, r:true, cls:"legs", grp:"hams",
+      {id:"lyingcurl", n:"Lying hamstring curl — per leg", rx:"3×8–10 / leg · RIR 1, last set to failure + drop set", type:"wr", st:2.5, start:{w:15,r:8}, r:true, cls:"legs", grp:"hams", drop:true,
        gate:{k:"rs",lvl:2,act:"Right leg to 2 sets at RIR 3, no eccentric emphasis."},
        how:"Right leg first, stack setting = per-leg load. The right hamstring is the structure with the longest injury history and it was getting one exposure a fortnight; this makes it two a week. Quick, machine-based, no soreness that reaches Monday. A small pillow or a bent hip on the pad puts the hamstring a little longer.",
-       cue:"Hips pinned to the pad — the right hamstring does its own work."} : SEATEDCURL]},
+       cue:"Hips pinned to the pad — the right hamstring does its own work."}
+      : Object.assign({}, SEATEDCURL, {rx:"3×8–10 / leg · RIR 1, last set to failure + drop set", drop:true})]},
     {label:"One incline bench · tri-set", main:true, superset:true, items:[
-      {id:"csrow", n:"Chest-supported single-arm DB row", rx:"3×8–10 / side · RIR 1", type:"wr", st:2, start:{w:24,r:8}, r:true, cls:"pull",
-       how:"Chest down on the ~30° incline bench, row one DB, arms alternating with no rest between them (your find). At the bottom let the shoulder blade slide forward round the ribs: that full stretch is where the upper back grows. Then the press, then the Copenhagens, then back to the row: each muscle still gets 2–3 minutes, but the session does three exercises in the time of one. kg = one DB.",
+      {id:"csrow", n:"Chest-supported single-arm DB row", rx:"3×8–10 / side · RIR 1, last set to failure + drop set", type:"wr", st:2, start:{w:24,r:8}, r:true, cls:"pull", drop:true,
+       how:"Chest down on the ~30° incline bench, row one DB, arms alternating with no rest between them (your find). At the bottom let the shoulder blade slide forward round the ribs: that full stretch is where the upper back grows. Then the press, then the Copenhagens, then back to the row: each muscle still gets 2–3 minutes, but the session does three exercises in the time of one. Last round: the row to failure, then the next DB down (the app suggests it) to failure again. kg = one DB.",
        cue:"Full reach at the bottom, row to the hip pocket, 1 s squeeze. Right first."},
-      A ? {id:"incline-press", n:"Incline DB press", rx:"3×6–8 · RIR 1", type:"wr", st:2, start:{w:16,r:6}, cls:"push",
+      A ? {id:"incline-press", n:"Incline DB press", rx:"3×6–8 · RIR 1, last set to failure + drop set", type:"wr", st:2, start:{w:16,r:6}, cls:"push", drop:true,
        gate:{k:"sh",lvl:2,act:"Skip, or neutral-grip and light with a shorter range. No pain, ever."},
-       how:"The same bench, sat up: ~30° (the second notch on most benches), press from a deep stretch at shoulder height to above the upper chest. kg = one DB.",
+       how:"The same bench, sat up: ~30° (the second notch on most benches), press from a deep stretch at shoulder height to above the upper chest. Last set to failure, then a lighter pair of DBs to failure again. kg = one DB.",
        cue:"Elbows ~45° from the body; deep stretch, no bounce."}
-      : {id:"chest-press", n:"DB or machine chest press", rx:"3×6–8 · RIR 1", type:"wr", st:2, start:{w:20,r:6}, cls:"push",
+      : {id:"chest-press", n:"DB or machine chest press", rx:"3×6–8 · RIR 1, last set to failure + drop set", type:"wr", st:2, start:{w:20,r:6}, cls:"push", drop:true,
        gate:{k:"sh",lvl:2,act:"Machine, neutral grip, light — or skip."},
-       how:"Flat DB press on the bench beside the row bench (kg = one DB); let the DBs sink to a deep stretch at the chest. The machine is the fallback.",
+       how:"Flat DB press on the bench beside the row bench (kg = one DB); let the DBs sink to a deep stretch at the chest. Last set to failure, then a lighter pair to failure again. The machine is the fallback.",
        cue:"Control the negative — deep stretch, no bounce."},
       {id:"copenhagen", n:"Copenhagen plank", rx:"2×6–10 / side", type:"reps", start:{r:8}, r:true, cls:"core", rest:60, lv:{lbl:"Lever", ask:"tap the lever you used: knee or ankle", opts:[["short","knee (short)"],["long","ankle (long)"]]},
        how:"Side plank with the top leg on the bench — inside of the knee (short lever: start here) or the ankle (long lever: harder); the bottom leg hangs free. ONE REP = lift the hips until the body is a straight line, hold 1 s, lower until the hip almost touches the floor. All reps on one side, then the other: that is one set. The lever is the progression: 10 reps a side on the knee, then the ankle at 6. The best-evidenced groin-injury insurance there is; use the short lever if the hip flexor pinches. Two rounds of the tri-set carry it; the third round is row and press only.",
@@ -699,11 +749,11 @@ A:{days:[
     ]},
 
   { id:"upper-vert", day:"Upper · vertical", focus:"Hip thrust lead · vertical pull + press", sport:"Best: Wed morning. Hip thrusts are concentric, so a game tonight costs nothing · missed: Thu, Fri or the weekend",
-    note:"Hip thrust with box jumps opens (the jump lift), then pull-ups, the barbell pair and the pulldown with a drop set. The curl and the pulldown end at failure. ~35 min to the dashed line.",
+    note:"Hip thrust with box jumps opens (the jump lift), then pull-ups with back extensions in their rests, the barbell pair and the pulldown. The last exercise for each muscle ends in a drop set: press, curl, pulldown. ~40 min.",
     blocks:[
       {label:"Warm-up", items:[
         HANG,
-        {n:"Band shoulder prep + cuff ER", rx:"2×12", type:"none", cue:"Every upper session, no exceptions — you rate this highly and the shoulder agrees."},
+        CUFF,
         FACEPULL]},
       {label:"Leg lead", superset:true, items:[
         {id:"hipthrust", n:"Hip thrust", rx:"3×6–8 · RIR 2", type:"wr", st:2.5, start:{w:60,r:6}, cls:"legs", grp:"hips", ramp:true, rest:60,
@@ -711,31 +761,32 @@ A:{days:[
          how:"Upper back on a bench, bar across the hips, feet flat under the knees; drive to a flat tabletop. One ramp set (~60% × 5), then three work sets with three box jumps in each rest: ten minutes, and the one lift that most directly buys jump height. Concentric and glute-dominant, so it costs an evening of volleyball nothing.",
          cue:"Chin tucked, ribs down — push the floor away, 1 s squeeze."},
         BOXJUMP]},
-      {label:"Primary", main:true, items:[
+      {label:"Pull-ups + back extension · superset", main:true, superset:true, items:[
         {id:"pullup", n:"Pull-up", rx:"3×5–8 · RIR 1", type:"wradd", st:2.5, start:{w:0,r:5}, cls:"pull",
          gate:{k:"sh",lvl:2,act:"Neutral-grip or assisted only, and stop at the first pinch. Skip if the hang hurts."},
-         how:"Full hang to chin over the bar, 2–3 min rest. Log your FIRST set — it's the one that tracks strength. Reps climb to 8 on that first set before any weight goes on; then +2.5 kg on a belt and back to 5. Adding weight at 5–6 reps would cut you to 2–3 reps a set — less practice, not more strength. kg = added load (0 = bodyweight, negative = assistance).",
-         cue:"Set the shoulder blades down first, then pull the chest to the bar."}]},
+         how:"Full hang to chin over the bar, 2–3 min between pull-up sets with a set of back extensions in each rest. Log your FIRST set: it's the one that tracks strength. Reps climb to 8 on that first set before any weight goes on; then +2.5 kg on a belt and back to 5. Adding weight at 5–6 reps would cut you to 2–3 reps a set — less practice, not more strength. kg = added load (0 = bodyweight, negative = assistance).",
+         cue:"Set the shoulder blades down first, then pull the chest to the bar."},
+        BACKEXT_V]},
       {label:"One barbell · superset", superset:true, items:[
-        {id:"ohp", n:"Overhead press (barbell)", rx:"3×6–8 · RIR 1", type:"wr", st:2.5, start:{w:25,r:6}, cls:"push",
+        {id:"ohp", n:"Overhead press (barbell)", rx:"3×6–8 · RIR 1, last set to failure + drop set", type:"wr", st:2.5, start:{w:25,r:6}, cls:"push", drop:true, bar:20,
          gate:{k:"sh",lvl:2,act:"No overhead pressing today. Add a set of face-pulls instead — pulling is the treatment."},
-         how:"Standing barbell press, strength week: 6–8 reps. The shoulder has been quiet since early September and the press is moving (25 × 10 on 14 Oct), so load leads now: all three sets at 8, then +2.5 kg. Landmine is the fallback on a grumbly day.",
+         how:"Standing barbell press, 6–8 reps. Sets 1 and 2 stop with a rep or two in hand; the last set goes to failure (every clean rep there is, no lean-back), and that set decides next week's load. Then the drop: strip to about 75% (30 kg → 22.5 kg, the curl's weight, so the bar is set for the curl) and press to failure again. Landmine is the fallback on a grumbly day.",
          cue:"Glutes tight, ribs down, bar over mid-foot at lockout."},
-        {id:"bb-curl", n:"Barbell curl (same bar)", rx:"3×8–10 · last set to failure", type:"wr", st:2.5, start:{w:20,r:8}, cls:"pull",
-         how:"Same bar as the press — your design. The press is pulling ahead (25 vs 22.5 kg), so strip a small plate for the curl sets; it's still one station.",
+        {id:"bb-curl", n:"Barbell curl (same bar)", rx:"3×8–10 · last set to failure + drop set", type:"wr", st:2.5, start:{w:20,r:8}, cls:"pull", drop:true, bar:20,
+         how:"Same bar as the press, your design: after the press's drop set the bar is already at curl weight. Last set to failure, then strip to the empty bar (20 kg) and curl to failure again; if the empty bar is all you curl, rest 15 s and go again at the same load.",
          cue:"Elbows pinned to the ribs — curl it, don't swing it."}]},
       {label:"Vertical back-off", items:[
-        {id:"latpulldown", n:"Lat pulldown", rx:"3×8–10 · RIR 1 + drop set", type:"wr", st:2.5, start:{w:50,r:8}, cls:"pull", drop:true,
+        {id:"latpulldown", n:"Lat pulldown", rx:"3×8–10 · RIR 1, last set to failure + drop set", type:"wr", st:2.5, start:{w:50,r:8}, cls:"pull", drop:true,
          how:"Let the bar pull the arms fully up between reps, 1 s in the stretch: the lats grow most at that length. Last set into a drop set: about 25% lighter, straight on to failure. Finishes the vertical pull the pull-ups can't yet exhaust. Same lift as elsewhere — one shared history. Core moved to the posterior day: with the hip thrust in front, nothing below this line was ever going to happen here.",
          cue:"Chest tall, elbows down and back."}]}
     ]},
 
   { id:"upper-horiz", day:"Upper · horizontal", focus:"Hamstring lead · rows + horizontal press", sport:"Best: Sat or Sun — any time, the gym is quiet",
-    note:"Single-leg curls open (second hamstring exposure of the week, zero spinal load), then two tri-sets: row, incline press and Copenhagen on one bench; lateral, triceps and curl on one low pulley. Isolation work ends at failure. ~40 min to the dashed line.",
+    note:"Single-leg curls open (second hamstring exposure of the week, zero spinal load), then two tri-sets: row, incline press and Copenhagen on one bench; lateral, triceps and curl on one low pulley. The last exercise for each muscle ends in a drop set (leg curl, row, press, lateral, cable curl, rear delts); the triceps stays at RIR 1 while the elbow is on watch. ~45 min to the dashed line.",
     blocks:horizBlocks("A")},
 
   { id:"lower-strength", day:"Lower · strength", focus:"Quad/tendon + the weekly deadlift", sport:"Best: Thu morning: 3 days after Monday's posterior, 2–3 days clear of a weekend game, 4 before Monday volleyball · missed: Fri, then the weekend",
-    note:"The knee and hinge day: wall sit and TKE, then the Nordics (hamstrings first since 28 Nov, your call), split squat, the weekly deadlift with tib raises in its rests. ~40 min to the dashed line, so it fits a weekday morning; calves sit below it. It makes the soreness, which is why it is Thursday: clear of a weekend game and of Monday volleyball.",
+    note:"The knee and hinge day: wall sit and TKE, then the Nordics (hamstrings first since 28 Nov, your call), split squat, the weekly deadlift with tib raises in its rests. ~40 min to the dashed line, so it fits a weekday morning; the calves ride in the split-squat rests. It makes the soreness, which is why it is Thursday: clear of a weekend game and of Monday volleyball.",
     blocks:[
       {label:"Warm-up", items:[
         {n:"Full-body stretch flow", rx:"~6–8 min", type:"none", cue:"Don't skip the world's greatest stretch.", how:FLOW},
@@ -747,21 +798,18 @@ A:{days:[
          how:"Band round the back of the knee anchored forward at knee height; straighten the knee fully against it, one leg at a time. Your own discovery and it is NOT placebo — this is a standard patellofemoral exercise: the last 30° of extension is where joint compression is lowest, so you load the quad exactly where the knee tolerates it. One long set per leg (your preference, 16 Oct). Every session the knee is 1+, and once a fortnight even when it's quiet.",
          cue:"Squeeze the quad hard at full lockout, 1 s, then control back."}]},
       {label:"Hamstrings first", items:[NORDIC]},
-      {label:"Primary", main:true, items:[
-        {id:"rfess", n:"Bulgarian split squat", rx:"3×6–8 / leg · 3 s down · RIR 2", type:"wr", st:2, start:{w:30,r:6}, r:true, cls:"legs", grp:"quads", ramp:true, rest:120,
+      {label:"Split squat + calves · superset", main:true, superset:true, items:[
+        {id:"rfess", n:"Bulgarian split squat", rx:"3×6–8 / leg · 3 s down · RIR 2", type:"wr", st:2, start:{w:30,r:6}, r:true, cls:"legs", grp:"quads", ramp:true,
          gate:{k:"knee",lvl:2,act:"Cut the load 20% and shorten the range — keep the 3 s descent, that's the whole point."},
          how:"Rear foot on a bench, front leg does the work. kg = total in hands. The 3 s descent IS the exercise — adding load while the tempo shrinks is fake progress.",
-         cue:"Slow elevator down; front heel heavy, knee tracking the toes. Right first."}]},
+         cue:"Slow elevator down; front heel heavy, knee tracking the toes. Right first."},
+        CALF]},
       {label:"One bar + shins · superset", superset:true, items:[
         {id:"deadlift", n:"Deadlift (barbell)", rx:"3×6–8 · RIR 2", type:"wr", st:2.5, start:{w:70,r:6}, cls:"legs", grp:"hinge", ramp:true,
          gate:{k:"lb",lvl:2,act:"SKIP. 2×15 bodyweight back extensions + an extra hang. Back to the bar after two days at 0–1."},
          how:"Conventional pull from the floor. The barbell took over from the trap bar on 22 Nov 2026 at your call; both weeks pull 3×6–8 on the same bar (one strength zone since 22 Nov). Bar over mid-foot, hip-width stance, hands just outside the knees, shins touch the bar. Weekly medicine for the low back, not an ego lift: crisp reps at RIR 2, never a grind. +2.5 kg when all three sets reach 8. Since 28 Nov it comes after the Nordics, so the first sessions may give a rep less: let the engine see it.",
          cue:"Pull the slack out, chest up, push the floor away; bar stays on the legs."},
         TIB]},
-      {label:"Calves", opt:true, items:[
-        {id:"calf-sl", n:"Single-leg calf raise — per foot", rx:"3×10–12 / foot · last set to failure", type:"wr", st:2.5, start:{w:17.5,r:10}, r:true, cls:"legs", rest:60,
-         how:"One foot at a time so the left can't hide the right. Log the external load for ONE foot (DB in the working-side hand, other hand on the rack). Full range, pause the bottom stretch — ankle stiffness is jump return. Not comparable with the old two-foot numbers: your whole bodyweight is now on one leg.",
-         cue:"Right foot first. Drive tall onto the big toe."}]},
       {label:"Power (knee-gated)", opt:true, items:[
         {id:"bound", n:"Lateral bound — stick the landing", rx:"3×4 / side", type:"reps", start:{r:4}, r:true, cls:"legs",
          gate:{k:"knee",lvl:2,act:"Skip. Sand and court give you plenty of landings already."},
@@ -802,11 +850,11 @@ B:{days:[
     ]},
 
   { id:"upper-vert", day:"Upper · vertical", focus:"Hip thrust lead · vertical pull + press", sport:"Best: Wed morning. Hip thrusts are concentric, so a game tonight costs nothing · missed: Thu, Fri or the weekend",
-    note:"Variant week, same strength rep ranges as week A (no hypertrophy week since 22 Nov 2026). Hip thrust opens, then pull-ups and the barbell pair. ~30 min to the dashed line.",
+    note:"Variant week, same rep ranges as week A. Hip thrust opens, then slow-lowering pull-ups with back extensions in their rests, the barbell pair and the pulldown; press, curl and pulldown each end in a drop set. ~40 min.",
     blocks:[
       {label:"Warm-up", items:[
         HANG,
-        {n:"Band shoulder prep + cuff ER", rx:"2×12", type:"none", cue:"Every upper session."},
+        CUFF,
         FACEPULL]},
       {label:"Leg lead", superset:true, items:[
         {id:"hipthrust", n:"Hip thrust", rx:"3×6–8 · RIR 2", type:"wr", st:2.5, start:{w:60,r:6}, cls:"legs", grp:"hips", ramp:true, rest:60,
@@ -814,31 +862,32 @@ B:{days:[
          how:"Same lift and rep range as week A (one strength zone since 22 Nov 2026, his call); the B week varies the rest of the day. One ramp set, three work sets with box jumps in the rests, ten minutes.",
          cue:"1 s squeeze at the top, ribs down."},
         BOXJUMP]},
-      {label:"Primary", main:true, items:[
+      {label:"Pull-ups + back extension · superset", main:true, superset:true, items:[
         {id:"pullup", n:"Pull-up — slow lowering", rx:"3×5–8 · 3 s down · RIR 1", type:"wradd", st:2.5, start:{w:0,r:5}, cls:"pull",
          gate:{k:"sh",lvl:2,act:"Neutral grip or assisted, stop at the first pinch."},
          how:"Same lift, 3 s on the way down every rep — more time under tension at long lat lengths, the B-week variant. Expect a rep or two fewer than week A. Log the first set. kg = added load (0 = bodyweight, negative = assistance).",
-         cue:"Blades down first, pull, then lower for a slow three."}]},
+         cue:"Blades down first, pull, then lower for a slow three."},
+        BACKEXT_V]},
       {label:"One barbell · superset", superset:true, items:[
-        {id:"ohp", n:"Overhead press (barbell)", rx:"3×6–8 · RIR 1", type:"wr", st:2.5, start:{w:25,r:6}, cls:"push",
+        {id:"ohp", n:"Overhead press (barbell)", rx:"3×6–8 · RIR 1, last set to failure + drop set", type:"wr", st:2.5, start:{w:25,r:6}, cls:"push", drop:true, bar:20,
          gate:{k:"sh",lvl:2,act:"No pressing. Extra face-pulls instead."},
-         how:"Reps to the top of the range, then +2.5 kg. The shoulder has been quiet since early September and pressing feels strong — RIR 2 now.",
+         how:"Same as week A: two sets with a rep or two in hand, the last to failure, then strip the bar to about 75% and press to failure again. The last set decides next week's load.",
          cue:"Ribs down, no lean-back."},
-        {id:"bb-curl", n:"Barbell curl (same bar)", rx:"3×8–10 · last set to failure", type:"wr", st:2.5, start:{w:20,r:8}, cls:"pull",
-         how:"Same bar, no re-plating.",
+        {id:"bb-curl", n:"Barbell curl (same bar)", rx:"3×8–10 · last set to failure + drop set", type:"wr", st:2.5, start:{w:20,r:8}, cls:"pull", drop:true, bar:20,
+         how:"Same bar as the press. Last set to failure, then strip to the empty bar and curl to failure again.",
          cue:"Elbows pinned."}]},
       {label:"Vertical back-off", items:[
-        {id:"latpulldown", n:"Lat pulldown (wide)", rx:"3×8–10 · RIR 1 + drop set", type:"wr", st:2.5, start:{w:50,r:8}, cls:"pull", drop:true,
+        {id:"latpulldown", n:"Lat pulldown (wide)", rx:"3×8–10 · RIR 1, last set to failure + drop set", type:"wr", st:2.5, start:{w:50,r:8}, cls:"pull", drop:true,
          how:"Full stretch at the top of every rep; last set into a drop set (about 25% lighter, to failure). Finishes what the pull-ups start. Core lives on the posterior day now.",
          cue:"Chest tall — elbows down and back."}]}
     ]},
 
   { id:"upper-horiz", day:"Upper · horizontal", focus:"Hamstring lead · rows + horizontal press", sport:"Best: Sat or Sun — any time, the gym is quiet",
-    note:"Seated leg curls open (the B-week stretch variant), then the same two tri-sets as week A with a flat chest press: row, press and Copenhagen on the benches; lateral, triceps and curl on one low pulley. ~40 min to the dashed line.",
+    note:"Seated leg curls open (the B-week stretch variant), then the same two tri-sets as week A with a flat chest press: row, press and Copenhagen on the benches; lateral, triceps and curl on one low pulley. Each muscle's last exercise ends in a drop set. ~45 min to the dashed line.",
     blocks:horizBlocks("B")},
 
   { id:"lower-strength", day:"Lower · strength", focus:"Quad/tendon + the weekly deadlift", sport:"Best: Thu morning: 3 days after Monday's posterior, 2–3 days clear of a weekend game, 4 before Monday volleyball · missed: Fri, then the weekend",
-    note:"Lunge-pattern variant week, same strength rep ranges as week A: tempo leg extension and TKE, then the Nordics (hamstrings first since 28 Nov), reverse lunge, the barbell deadlift with tib raises in its rests. ~40 min to the dashed line.",
+    note:"Lunge-pattern variant week, same strength rep ranges as week A: tempo leg extension and TKE, then the Nordics (hamstrings first since 28 Nov), reverse lunge with calves in its rests, the barbell deadlift with tib raises in its rests. ~40 min to the dashed line.",
     blocks:[
       {label:"Warm-up", items:[
         {n:"Full-body stretch flow", rx:"~6–8 min", type:"none", cue:"Especially before lunging.", how:FLOW},
@@ -852,19 +901,18 @@ B:{days:[
          cue:"Hard quad squeeze at lockout, 1 s."},
         ]},
       {label:"Hamstrings first", items:[NORDIC]},
-      {label:"Primary", main:true, items:[
-        {id:"revlunge", n:"Reverse lunge", rx:"3×6–8 / leg · RIR 2", type:"wr", st:2.5, start:{w:40,r:6}, r:true, cls:"legs", grp:"quads", ramp:true, rest:120,
+      {label:"Lunge + calves · superset", main:true, superset:true, items:[
+        {id:"revlunge", n:"Reverse lunge", rx:"3×6–8 / leg · RIR 2", type:"wr", st:2.5, start:{w:40,r:6}, r:true, cls:"legs", grp:"quads", ramp:true,
          gate:{k:"knee",lvl:2,act:"Drop 20% and shorten the step."},
          how:"Step backward into the lunge, drive back up through the front leg. kg = total load. Knee-friendlier than walking lunges.",
-         cue:"Front heel heavy, torso tall. Right first."}]},
+         cue:"Front heel heavy, torso tall. Right first."},
+        CALF]},
       {label:"One bar + shins · superset", superset:true, items:[
         {id:"deadlift", n:"Deadlift (barbell)", rx:"3×6–8 · RIR 2", type:"wr", st:2.5, start:{w:70,r:6}, cls:"legs", grp:"hinge", ramp:true,
          gate:{k:"lb",lvl:2,act:"SKIP. 2×15 bodyweight back extensions + an extra hang. Back to the bar after two days at 0–1."},
          how:"Conventional pull from the floor, 3×6–8 like week A (one strength zone since 22 Nov 2026); back from 21 Nov 2026 at your call (sumo was never run; your back is well), on both weeks from 22 Nov (no trap bar). Bar over mid-foot, hip-width stance, hands just outside the knees, shins touch the bar. It is weekly medicine for the low back, not an ego lift: crisp reps at RIR 2, never a grind. +2.5 kg when all three sets reach 8.",
          cue:"Pull the slack out, chest up, push the floor away; bar stays on the legs."},
         TIB]},
-      {label:"Calves", opt:true, items:[
-        {id:"calf-sl", n:"Single-leg calf raise — per foot", rx:"3×10–12 / foot · last set to failure", type:"wr", st:2.5, start:{w:17.5,r:10}, r:true, cls:"legs", rest:60, cue:"Right foot first. Pause the stretch."}]},
       {label:"Power (knee-gated)", opt:true, items:[
         {id:"bound", n:"Lateral bound — stick the landing", rx:"3×4 / side", type:"reps", start:{r:4}, r:true, cls:"legs",
          gate:{k:"knee",lvl:2,act:"Skip."},
@@ -897,7 +945,7 @@ Object.keys(RETIRED).forEach(k => { if(!EXMETA[k]) EXMETA[k] = RETIRED[k]; });
    State
 ===================================================================== */
 const STORE_KEY = "mikkel_training_v2";
-const APP_VER = "v15.2";
+const APP_VER = "v15.3";
 
 function blankState(){
   return {logs:{}, bw:[], done:{}, notesArr:[], ready:{}, sessions:{}, acts:[], extra:{}, prac:{}, off:[], ideas:[],
@@ -1059,6 +1107,20 @@ function nextSet(it, prev, plan){
   if(prev.r>=rr.hi+2 && !coarseAt(it,prev.w)){ out.w=round1((prev.w||0)+incFor(it,prev.w)); out.r=rr.lo; out.why="up"; }
   else if(prev.r<=rr.lo-2 && (prev.w||0)>0){ out.w=round1(Math.max(0,(prev.w||0)-incFor(it,prev.w))); out.r=rr.lo; out.why="down"; }
   return out;
+}
+/* v15.3: a drop set only when the lift is neither gated today nor in a deload week (a deload is 2 sets, nothing extra) */
+function dropFor(it, g){ return !!it.drop && !g && !deloadActive(); }
+/* the drop: ~75% of the last work set on the plate step, never under the empty bar (bar:20); when that is no real drop
+   (the lightest plate, or the empty bar is within 10%), a 15 s rest-pause at the same load */
+function dropLoad(it, lw){ const st=it.st||2.5, dw=Math.max(it.bar||0, Math.round(lw*0.75/st)*st); return (dw>=st && dw<=lw*0.9) ? {w:dw, rp:false} : {w:lw, rp:true}; }
+/* v15.3 (his question, 29 Nov: how hard should the first sets be?). Sets before the last stop with reps in hand; on a lift
+   that ends at failure the last work set is the readout (every clean rep), then the drop. Knee-, back- and elbow-watched
+   lifts keep their RIR on every set; a gate today means no failure at all. */
+function setEffort(it, i, n, g){
+  const rx=String(it.rx||""), m=rx.match(/RIR\s*(\d(?:\s*[–-]\s*\d)?)/), rir=m ? m[1].replace(/\s/g,"") : null;
+  if(g) return "";
+  if(it.drop || /to failure/.test(rx)) return i<n-1 ? "RIR "+(rir && rir!=="1" ? rir : "1–2") : "to failure";
+  return rir ? "RIR "+rir : "";
 }
 /* the plan for today: the target as it stood before the first set (stored on the entry), so a logged set never moves it */
 function planToday(it, te, g){
@@ -1323,7 +1385,16 @@ function target(it){
      progression, and the other zone can only pull it UP (a clearly better recent e1RM buys a heavier start). */
   const ze = inZone(le,rr,it) ? le : zoneEntries(it,rr).filter(e=>daysSince(ymd(new Date(e.ts)))<=42).pop();
   const cap=(!small && it.type!=="wradd") ? recentBest(it,42) : 0;
-  if(ze){
+  /* v15.3: a set-level day whose top set ran past the range (the last set taken to failure at a load that was too
+     light) is a load signal, not "another zone". Before this the engine skipped the entry as out of zone and fell back
+     to an older, lighter one: OHP 30 × 11 gave "25 × 6". Now: the load that set says he can lift for the bottom of the
+     range, at least one increment and at most two above it. */
+  if(le.sets && it.type==="wr" && !small && rr && le.r>rr.hi+ZONE_SLACK && !coarseAt(it,le.w)){
+    const inc=incFor(it,le.w), w2=Math.max(round1((le.w||0)+inc), Math.min(down(e1rmCap(le.w,le.r)/(1+rr.lo/30)), round1((le.w||0)+2*inc)));
+    t={w:w2, r:rr.lo, chip:"up", txt:`↑ try ${w2} kg × ${rr.lo}`, why:`${le.w} kg × ${le.r} ran past the range: load up`};
+  }
+  if(t){ /* set above */ }
+  else if(ze){
     /* after a ramp-in the last entry sits well under recent capacity: climb back in two-plate steps rather than a
        rep a session, otherwise a 13-day layoff would cost a month of progression */
     if(cap>0 && ze===le && le.r>=rr.lo && e1rmCap(le.w,le.r)<0.9*cap){
@@ -1534,14 +1605,18 @@ function phaseStatus(dstr){
   dstr=dstr||ymd(); const p=phaseOn(dstr); if(!p) return null;
   const le=(state.bw||[]).length ? state.bw[state.bw.length-1] : null;
   const wk=Math.floor((new Date(dstr+"T12:00")-new Date(p.from+"T12:00"))/(7*864e5))+1;
-  const t=phaseTarget(p,dstr), dev=le ? round1(le.kg-t) : null;
+  /* v15.3: he weighs in at every visit now (his plan, 29 Nov), and day to day the scale moves ±0.5 kg on water and food
+     alone. The verdict reads the average of the last 7 days; with no weigh-in in them, the last one. */
+  const wk7=(state.bw||[]).filter(e=>{ const d=ymd(new Date(e.ts)); return d<=dstr && d>dateShift(7,dstr); });
+  const avg=wk7.length ? round1(wk7.reduce((s,e)=>s+e.kg,0)/wk7.length) : (le ? le.kg : null);
+  const t=phaseTarget(p,dstr), dev=avg!=null ? round1(avg-t) : null;
   const stale=!le || daysSince(ymd(new Date(le.ts)))>=7;
   const verdict = dev==null ? "no weigh-in yet" : Math.abs(dev)<=0.5 ? "on track" : dev>0 ? (p.rate>0?"ahead: trim ~150 kcal if it holds two weeks":"behind: trim ~150 kcal") : (p.rate>0?"behind: add ~150 kcal":"ahead: ease off ~150 kcal");
   /* v13: a surplus without the training buys fat. Under 5 sessions in 14 days the gain phase says "hold". */
   /* v15.2 (28 Nov 2026, his call): the surplus is NOT held back on low-session weeks any more; he eats big and wants the
      gain phase running. SURPLUS_HOLD=true brings the v13 rule back (fewer than 5 sessions in 14 days → maintenance). */
   const sess14=sessionDates().filter(d=>d>dateShift(14,dstr) && d<=dstr).length, hold=SURPLUS_HOLD && p.rate>0 && sess14<5;
-  return {p, wk, t, start:phaseStartKg(p), le, dev, stale, verdict, sess14, hold};
+  return {p, wk, t, start:phaseStartKg(p), le, avg, nAvg:wk7.length, dev, stale, verdict, sess14, hold};
 }
 
 /* ---------- exercise search: every exercise the app knows, current week's version first ---------- */
@@ -2021,6 +2096,12 @@ function renderDayTabs(){
 
 function exKey(d,bi,ii){ return curWeek+"-"+d.id+"|"+bi+"|"+ii; }
 
+/* v15.3: the answer to his question of 29 Nov, where he reads it: on the session itself, folded */
+const EFFORT_HOWTO=`<details class="how effortbox"><summary>How hard is each set?</summary>
+  <p><b>Sets before the last:</b> do the suggested load and reps and stop there, with the reps in hand the set shows (RIR 1–2: one or two more were possible). Don't chase max reps on them. If a set clearly had 3+ more in it, the app moves the next set up a step; take it, or turn the kg wheel yourself.</p>
+  <p><b>The last set</b> on a lift marked "to failure": every clean rep you can, at that load. Failure means the next rep would fail or break form. That set is the readout: it sets next time's load, so a light day shows up there, not in the first sets.</p>
+  <p><b>Drop set:</b> straight after, about 25% lighter, to failure again. On the last exercise for each muscle of the day.</p>
+  <p><b>Never to failure:</b> the lifts that load the knee or the back (hip thrust, split squat, lunge, deadlift, RDL, Nordics) stay at RIR 2 on every set, and so does the triceps while the elbow is on watch. Pull-ups stay at RIR 1: their first set is the one logged.</p></details>`;
 function renderDay(){
   const d=PROGRAM[curWeek].days[curDay];
   let total=0, doneN=0, extraN=0;
@@ -2037,6 +2118,7 @@ function renderDay(){
       <div class="pbar"><i style="width:${pct}%"></i></div>
       <p class="dmeta">${d.sport}</p>
       ${d.note?`<p class="note">${d.note}</p>`:""}
+      ${EFFORT_HOWTO}
     </div>`;
   html+=readinessHtml(d);
 
@@ -2326,24 +2408,26 @@ function exerciseHtml(d,blk,bi,it,ii,from){
     /* today's target prefills the wheels, so one tap logs the plan; after a set, the next set's suggestion does */
     const p0={ w: plan && plan.w!=null ? plan.w : (prevE && prevE.w!=null ? prevE.w : (start.w!=null ? start.w : 0)),
                r: plan && plan.r!=null ? plan.r : (start.r!=null ? start.r : (prevE ? prevE.r : 8)) };
-    const done=te ? setsIn(te) : [], n=workSets(it), nd=n+(it.drop?1:0), st=it.st||2.5;
+    const dropOn=dropFor(it, g), done=te ? setsIn(te) : [], n=workSets(it), nd=n+(dropOn?1:0), st=it.st||2.5;
     let nx=nextSet(it, done[done.length-1], p0);
-    /* v15.1: after the last work set, a drop set at ~75% of it, to failure */
+    /* v15.1: after the last work set, a drop set at ~75% of it, to failure. v15.3: never below the empty bar (bar:20) */
     let dropTxt=" → failure";
-    if(it.drop && done.length===n && done.length){ const l=done[n-1], dw=Math.round((l.w||0)*0.75/st)*st;
-      /* at the lightest plate there is nothing to drop to: rest 15 s and go again (rest-pause) */
-      if(dw>=st && dw<(l.w||0)) nx={w:dw, r:l.r}; else { nx={w:l.w, r:Math.max(1, Math.round(l.r/2))}; dropTxt=" after 15 s rest → failure"; } }
+    if(dropOn && done.length===n && done.length){ const l=done[n-1], dl=dropLoad(it, l.w||0);
+      if(dl.rp){ nx={w:l.w, r:Math.max(1, Math.round(l.r/2))}; dropTxt=" after 15 s rest → failure"; } else nx={w:dl.w, r:l.r}; }
     let sh="";
     if(it.ramp && p0.w>0 && !g){
       const st=it.st||2.5, rw=Math.max(st, Math.round(p0.w*0.6/st)*st), on=state.done[key+"|ramp"]===ymd();
       sh+=`<div class="set ${on?"logged":"later"}"><span class="sn">Ramp</span><span class="sv2">≈ ${rw} kg × 5</span><button class="tick ${on?"on":""}" data-ramp="${key}" aria-label="ramp set done"></button></div>`;
     }
     for(let i=0;i<Math.max(nd, done.length);i++){
-      const lbl = it.drop && i===n ? "Drop" : `Set ${i+1}`;
+      const lbl = dropOn && i===n ? "Drop" : `Set ${i+1}`, eff=i<n ? setEffort(it, i, n, g) : "";
       if(i<done.length){
         const x=done[i], miss=rr && x.r!=null && x.r<rr.lo && it.type!=="sec" && !x.d ? `<span class="miss">under ${rr.lo}</span>` : "";
         sh+=`<div class="set logged"><span class="sn">${lbl}</span><span class="sv2"><b>${fmtSet(it,x)}</b>${miss}</span><span class="ok">✓</span>${te && te.sets ? `<button data-setdel="${it.id}|${i}" aria-label="delete set ${i+1}">×</button>` : ""}</div>`;
-      } else sh+=`<div class="set ${i===done.length?"next":"later"}"><span class="sn">${lbl}</span><span class="sv2">${fmtSet(it,nx)}${lbl==="Drop"?dropTxt:""}</span></div>`;
+      } else { /* a drop row not reached yet previews its own load, not the work sets' */
+        const dl = lbl==="Drop" && i>done.length ? dropLoad(it, nx.w||0) : null;
+        const sv = dl ? (dl.rp ? `${fmtSet(it,nx)} after 15 s rest → failure` : `≈ ${dl.w} kg → failure`) : fmtSet(it,nx)+(lbl==="Drop"?dropTxt:"");
+        sh+=`<div class="set ${i===done.length?"next":"later"}"><span class="sn">${lbl}</span><span class="sv2">${sv}</span>${eff?`<span class="eff">${eff}</span>`:""}</div>`; }
     }
     inner+=`<div class="sets">${sh}</div>`;
     inner+=`<div class="log ${showW&&showR?"":"one"}" data-ex="${it.id}">`;
@@ -2355,7 +2439,7 @@ function exerciseHtml(d,blk,bi,it,ii,from){
         <button data-stp="-r" data-ex="${it.id}" aria-label="fewer ${unit}">−</button>
         <span class="sv">${wheelHtml(unit==="sec"?"s":"r", nx.r, it, "data-r", unit)}<span class="u">${unit.toUpperCase()}</span></span>
         <button data-stp="+r" data-ex="${it.id}" aria-label="more ${unit}">+</button></span>`;
-    inner+=`<button class="logbtn ${done.length>=nd?"saved":""}" data-logbtn="${it.id}" data-key="${key}" data-rest="${rest}" data-n="${nd}" data-drop="${it.drop&&done.length===n?1:0}" data-st="${st}" data-step="${unit==="sec"?5:1}">${done.length>=nd?"+ set":it.drop&&done.length===n?"Drop":done.length?`Set ${done.length+1}`:"Log"}</button></div>`;
+    inner+=`<button class="logbtn ${done.length>=nd?"saved":""}" data-logbtn="${it.id}" data-key="${key}" data-rest="${rest}" data-n="${n}" data-drop="${dropOn&&done.length===n?1:0}" data-st="${st}" data-step="${unit==="sec"?5:1}">${done.length>=nd?"+ set":dropOn&&done.length===n?"Drop":done.length?`Set ${done.length+1}`:"Log"}</button></div>`;
     if(it.lv){
       const cur = te && te.lv!=null ? te.lv : lvPick[it.id]!=null ? lvPick[it.id] : plan && plan.lv!=null ? plan.lv : prevE && prevE.lv!=null ? prevE.lv : null;
       inner+=`<div class="lvrow"><span class="lvl">${it.lv.lbl}</span><div class="opts">${it.lv.opts.map(([v,l])=>`<button data-lv="${it.id}|${v}" class="${cur!=null&&String(cur)===v?"on":""}">${l}</button>`).join("")}</div></div>`;
@@ -2433,7 +2517,7 @@ function logSet(id, set, key, rest, n){
   markSessionToday(PROGRAM[curWeek].days[curDay].id);
   if(key && te.sets.length>=n) state.done[key]=ymd();
   save();
-  if(rest>0 && !(it.drop && te.sets.length===n-1)){        /* straight into the drop set: no timer */
+  if(rest>0 && !(dropFor(it, gateFor(it)) && te.sets.length===n)){        /* v15.3: n = work sets; straight into the drop set, no timer */
     const nxt = ctx && ctx.blk.superset && ctx.ii<ctx.blk.items.length-1 ? ctx.blk.items[ctx.ii+1] : null;
     startTimer(rest, nxt ? `→ ${nxt.n.split(" — ")[0]}` : `${(it.n||id).split(" — ")[0]}, set ${te.sets.length}`);
   }
@@ -2506,42 +2590,48 @@ function bindReadiness(d){
   elProgram.querySelectorAll("[data-readyedit]").forEach(b=>b.onclick=()=>{ readyEdit=true; renderDay(); });
   elProgram.querySelectorAll("[data-readydone]").forEach(b=>b.onclick=()=>{ readyEdit=false; renderDay(); });
 }
-/* Notes. v15: the box grows with the text and saves while you type (a note written and then the app closed used to be
-   lost: it only saved on blur). "App idea" keeps ideas for the app apart from the training notes (his request, 28 Nov):
-   state.ideas = [{ts, text, done?}], one per day, listed under More and in their own section of the check-in. */
-let noteTab="train", noteTimer=null;
-function todaysNote(dayId){ return state.notesArr.find(n=>n.day===dayId && ymd(new Date(n.ts))===ymd()); }
-function todaysIdea(){ return (state.ideas||[]).find(n=>ymd(new Date(n.ts))===ymd()); }
+/* Notes. v15.3 (his notes of 29 Nov: the box "cuts off the text" and deleted what he wrote). Cause: the text went into the
+   state while he typed, and a sync that finished meanwhile put back the state from before it and redrew the box. Now the
+   box is a draft that lives on this phone only (DRAFT_KEY: never synced, written on every keystroke, never taken from the
+   state), and "Log" sends it: each note or idea is its own entry with its own ts, the box clears, and the next one can be
+   written. Several notes per session and several ideas a day, so the check-in gets them already separated. */
+const DRAFT_KEY="mikkel_training_draft";
+let noteTab="train", noteSent=null;
+function drafts(){ try{ return JSON.parse(localStorage.getItem(DRAFT_KEY)||"{}")||{}; }catch(e){ return {}; } }
+function setDraft(kind, text){ const d=drafts(); if(text && text.trim()) d[kind]=text; else delete d[kind]; try{ localStorage.setItem(DRAFT_KEY, JSON.stringify(d)); }catch(e){} }
+function notesToday(dayId){ return state.notesArr.filter(n=>n.day===dayId && ymd(new Date(n.ts))===ymd()); }
+function ideasToday(){ return (state.ideas||[]).filter(n=>ymd(new Date(n.ts))===ymd()); }
+function uniqTs(arr){ let t=Date.now(); while(arr.some(x=>x.ts===t)) t++; return t; }
 function notesHtml(d){
-  const idea=noteTab==="idea", n=idea ? todaysIdea() : todaysNote(d.id);
+  const idea=noteTab==="idea", kind=idea?"idea":"note", n=idea ? ideasToday().length : notesToday(d.id).length, draft=drafts()[kind]||"";
+  const sent=noteSent && noteSent.kind===kind && Date.now()-noteSent.at<8000;
+  const hint = sent ? "Logged. Write the next one." : n ? `${n} ${kind}${n>1?"s":""} logged today${idea?"":" for this session"}.`
+    : idea ? "Kept apart from the training notes: More → App ideas, and their own section of the check-in." : "One thought per note: log it, then write the next.";
   return `<div class="daynotes">
     <div class="nhead"><label for="note-${d.id}">${idea?"App idea":"Notes"}</label>
       <div class="seg"><button data-notetab="train" class="${idea?"":"on"}">Training</button><button data-notetab="idea" class="${idea?"on":""}">App idea</button></div></div>
-    <textarea id="note-${d.id}" data-note="${d.id}" data-kind="${idea?"idea":"note"}" placeholder="${idea?"An improvement for the app: what, and why it would help":"Anything the numbers miss: how it felt, niggles…"}">${n?escapeHtml(n.text):""}</textarea>
-    ${idea?`<p class="nhint">Kept apart from the training notes: listed under More → App ideas and in its own section of the check-in.</p>`:""}
+    <textarea id="note-${d.id}" data-note="${d.id}" data-kind="${kind}" placeholder="${idea?"One improvement for the app: what, and why it would help":"One thing the numbers miss: how it felt, a niggle…"}">${escapeHtml(draft)}</textarea>
+    <div class="nrow"><span class="nhint">${hint}</span><button class="btn sm" data-notesend="${kind}"${draft.trim()?"":" disabled"}>Log ${kind}</button></div>
   </div>`;
 }
-function writeNote(kind, dayId, text){
-  const t=text.trim();
-  if(kind==="idea"){
-    state.ideas=state.ideas||[]; const ex=todaysIdea();
-    if(ex){ if(t) ex.text=t; else state.ideas.splice(state.ideas.indexOf(ex),1); }
-    else if(t) state.ideas.push({ts:Date.now(), text:t});
-  } else {
-    const ex=todaysNote(dayId);
-    if(ex){ if(t) ex.text=t; else state.notesArr.splice(state.notesArr.indexOf(ex),1); }
-    else if(t) state.notesArr.push({ts:Date.now(), day:dayId, text:t});
-  }
-  save();
+function sendNote(kind, dayId, text){
+  const t=String(text||"").trim(); if(!t) return false;
+  if(kind==="idea"){ state.ideas=state.ideas||[]; state.ideas.push({ts:uniqTs(state.ideas), text:t}); }
+  else state.notesArr.push({ts:uniqTs(state.notesArr), day:dayId, text:t});
+  setDraft(kind, ""); noteSent={kind, at:Date.now()}; save(); return true;
 }
 function growNote(ta){ ta.style.height="auto"; ta.style.height=(ta.scrollHeight+2)+"px"; }
+function noteFocused(){ const a=typeof document!=="undefined" ? document.activeElement : null; return !!(a && a.dataset && a.dataset.note); }
+let renderLater=false;
 function bindNotes(d){
   elProgram.querySelectorAll("[data-notetab]").forEach(b=>b.onclick=()=>{ noteTab=b.dataset.notetab; renderDay(); });
   const ta=document.getElementById("note-"+d.id); if(!ta) return;
-  const kind=ta.dataset.kind;
+  const kind=ta.dataset.kind, btn=elProgram.querySelector("[data-notesend]");
   growNote(ta);
-  ta.addEventListener("input",()=>{ growNote(ta); clearTimeout(noteTimer); noteTimer=setTimeout(()=>writeNote(kind, d.id, ta.value), 600); });
-  ta.addEventListener("change",()=>{ clearTimeout(noteTimer); writeNote(kind, d.id, ta.value); });
+  ta.addEventListener("input",()=>{ growNote(ta); setDraft(kind, ta.value); if(btn) btn.disabled=!ta.value.trim(); });
+  /* a sync that lands while he types waits for the box to lose focus before the day is redrawn */
+  ta.addEventListener("blur",()=>{ setDraft(kind, ta.value); if(renderLater) setTimeout(()=>{ if(renderLater && !noteFocused()){ renderLater=false; renderDay(); } }, 350); });
+  if(btn) btn.onclick=()=>{ if(sendNote(kind, d.id, ta.value)) renderDay(); };
 }
 
 /* =====================================================================
@@ -2586,12 +2676,58 @@ function beep(){
 /* =====================================================================
    Trends
 ===================================================================== */
+/* v15.3: four numbers that answer "am I building?": how often, how much, what the body did, what moved */
+function prCount(days){
+  const cut=Date.now()-days*864e5; let n=0;
+  Object.keys(state.logs).forEach(id=>{ if(NOT_WORK.includes(id)) return; let bm=-Infinity;
+    (state.logs[id]||[]).forEach(e=>{ const m=metric(id,e); if(m>bm){ if(e.ts>=cut && bm>-Infinity) n++; bm=m; } }); });
+  return n;
+}
 function renderStats(){
-  document.getElementById("statsBox").innerHTML=`
-    <div class="stat"><div class="v">${sessionsThisWeek()}<span style="font-size:12px;color:var(--muted)">/4</span></div><div class="k">this week</div></div>
-    <div class="stat"><div class="v">${weekStreak()}</div><div class="k">wk streak</div></div>
-    <div class="stat"><div class="v gold">${prCountBlock()}</div><div class="k">PRs · block</div></div>
-    <div class="stat"><div class="v">${Object.keys(state.sessions).length}</div><div class="k">sessions</div></div>`;
+  const from=dateShift(27), d28=sessionDates().filter(d=>d>=from && !offOn(d)), av=Math.max(7, 28-offDaysBetween(from, ymd()));
+  const b=balance(28), sc=scans().filter(x=>x.fat!=null), z=sc[sc.length-1];
+  const ffm=z ? round1(z.kg-fatKg(z)) : null, ref=z ? sc.filter(x=>x.ts<=z.ts-80*864e5).pop() : null;
+  const dl=ref ? round1(ffm-(ref.kg-fatKg(ref))) : null, yr=t=>new Date(t).toLocaleDateString("en-GB",{month:"short",year:"2-digit"});
+  const tile=(v,k,kd,cls)=>`<div class="stat"><div class="v${cls?" "+cls:""}">${v}</div><div class="k">${k}</div>${kd?`<div class="kd">${kd}</div>`:""}</div>`;
+  document.getElementById("statsBox").innerHTML=
+    tile(round1(d28.length/(av/7)), "gym / wk", "target 4")+
+    tile(round1((b.pull+b.push+b.legs)/4), "sets / wk", "4-wk avg")+
+    tile(ffm!=null?ffm.toFixed(1):"–", "fat-free", dl!=null?`${dl>=0?"+":"−"}${Math.abs(dl).toFixed(1)} vs ${yr(ref.ts)}`:z?"kg":"no scan")+
+    tile(prCount(28), "PRs 28 d", `${sessionsThisWeek()}/4 this wk`, "gold");
+}
+/* Key lifts: one per pattern (the lift of the family he did most recently), best set in the last six weeks against the
+   best set three months before, and every session of the last six months on a time axis, so a gap shows as a gap. */
+const KEY_SHORT={hipthrust:"Hip thrust", deadlift:"Deadlift", rfess:"Bulgarian", revlunge:"Reverse lunge", lyingcurl:"Lying curl, per leg", seatedcurl:"Seated curl, per leg",
+  pullup:"Pull-up", csrow:"CS DB row", ohp:"Barbell OHP", "incline-press":"Incline DB", "chest-press":"Flat DB"};
+const KEY_LIFTS=[["Hips","hipthrust"],["Hinge","deadlift"],["Split squat","rfess","revlunge"],["Hamstring curl","lyingcurl","seatedcurl"],
+  ["Vertical pull","pullup"],["Row","csrow"],["Overhead press","ohp"],["Bench press","incline-press","chest-press"]];
+function bestIn(id, from, to){ let b=null; (state.logs[id]||[]).forEach(e=>{ if(e.r==null || e.ts<from || e.ts>to) return; if(!b || metric(id,e)>metric(id,b)) b=e; }); return b; }
+function timeSpark(pts, x0, x1){
+  const W=104,H=30,P=3; if(!pts.length) return `<svg width="${W}" height="${H}"></svg>`;
+  const ys=pts.map(p=>p.y), mn=Math.min(...ys), mx=Math.max(...ys), rg=(mx-mn)||1;
+  const sx=t=>P+(t-x0)/(x1-x0)*(W-2*P), sy=v=>H-P-(v-mn)/rg*(H-2*P);
+  const line=pts.map(p=>round1(sx(p.x))+" "+round1(sy(p.y))).join(" "), l=pts[pts.length-1];
+  return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="last six months"><line x1="${P}" x2="${W-P}" y1="${H-1}" y2="${H-1}" stroke="var(--line)"/>`+
+    (pts.length>1?`<polyline points="${line}" fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-linejoin="round"/>`:"")+
+    pts.map(p=>`<circle cx="${round1(sx(p.x))}" cy="${round1(sy(p.y))}" r="1.7" fill="var(--accent)"/>`).join("")+
+    `<circle cx="${round1(sx(l.x))}" cy="${round1(sy(l.y))}" r="3" fill="var(--accent2)"/></svg>`;
+}
+function renderKeyLifts(){
+  const box=document.getElementById("keyLifts"); if(!box) return;
+  const now=Date.now(), D=864e5, x0=now-183*D;
+  const rows=KEY_LIFTS.map(([lbl,...ids])=>{
+    const id=ids.map(i=>({i, t:(lastEntry(i)||{}).ts||0})).sort((a,b)=>b.t-a.t)[0].i, name=(EXMETA[id]||{}).name||id;
+    const le=lastEntry(id); if(!le) return `<div class="klift"><div><div class="kn">${lbl}</div><div class="kd">not logged yet</div></div><span></span><span class="kc flat">–</span></div>`;
+    /* the reference: the best set 3 months back (days 84–126); with nothing there, the first set older than six weeks */
+    const cur=bestIn(id, now-42*D, now) || le, ref=bestIn(id, now-126*D, now-84*D) || (state.logs[id]||[]).find(e=>e.r!=null && e.ts>=now-183*D && e.ts<now-42*D) || null;
+    const pct=ref ? round1((metric(id,cur)-metric(id,ref))/metric(id,ref)*100) : null, cls=pct==null?"flat":pct>1?"up":pct<-1?"dn":"flat";
+    const pts=(state.logs[id]||[]).filter(e=>e.ts>=x0 && e.r!=null).map(e=>({x:e.ts, y:metric(id,e)}));
+    const old=cur===le && le.ts<now-42*D;
+    const mon=t=>new Date(t).toLocaleDateString("en-GB",{month:"short"});
+    return `<div class="klift"><div><div class="kn">${lbl}</div><div class="kd">${escapeHtml(KEY_SHORT[id]||name)} · ${fmtSet({type:(EXMETA[id]||{}).type}, cur).replace(" kg × ","×")}${old?` · ${fmtDate(le.ts)}`:""}</div></div>`+
+      `${timeSpark(pts, x0, now)}<span class="kc ${cls}">${pct==null?"–":(pct>0?"+":"")+pct+"%"}${ref?`<small>vs ${mon(ref.ts)}</small>`:""}</span></div>`;
+  });
+  box.innerHTML=rows.join("")+`<p class="info" style="margin:8px 0 0">Best set of the last 6 weeks (kg×reps); the % is its estimated 1RM against the best set 3 months earlier, or the first one in the window when there was none then. Dots: every session of the last 6 months, on a time axis.</p>`;
 }
 function renderBalance(){
   const b=balance(28), tot=b.pull+b.push;
@@ -2616,10 +2752,11 @@ function renderBalance(){
 function renderDose(){
   const el=document.getElementById("doseBox"); if(!el) return;
   const d7=dose(7), d28=dose(28), pc=pracCount(28);
+  const top=Math.max(12, Math.ceil(Math.max(...GROUPS.map(([g])=>Math.max(d28[g]/4, d7[g], DOSE_MIN[g])))/4)*4), pct=v=>Math.min(100, v/top*100);
   const rows=GROUPS.map(([g,l])=>{ const wk=round1(d28[g]/4), min=DOSE_MIN[g];
-    return `<tr><td>${l}</td><td class="${d7[g]>=min?"ok":"low"}">${d7[g]}</td><td class="${wk>=min?"ok":"low"}">${wk}</td><td>${min}</td></tr>`; }).join("");
-  el.innerHTML=`<table class="dose"><tr><th>Structure</th><th>7 d</th><th>28 d avg</th><th>min / wk</th></tr>${rows}</table>
-    <p class="info" style="margin:8px 0 0">Minimums that keep a pattern alive, not goals. Amber for a fortnight = that pattern has silently left the week.${pc.of?` Pull-up practice ticked on ${pc.done} of ${pc.of} non-vertical sessions (28 d).`:""}</p>`;
+    return `<div class="drow ${wk<min?"low":""}"><span class="dl">${l}</span><div class="dtrack"><i style="width:${round1(pct(wk))}%"></i><b style="left:${round1(pct(min))}%"></b></div><span class="dv">${wk}<small> / ${min}</small></span></div>`; }).join("");
+  el.innerHTML=rows+`<div class="daxis"><span></span><span class="sc"><span>0</span><span>${top/2}</span><span>${top}</span></span><span style="text-align:right">sets / wk</span></div>
+    <p class="info" style="margin:8px 0 0">Bar: working sets a week, 4-week average (amber under the minimum). Line and the second number: the minimum that keeps a pattern alive, not a goal. Last 7 days: ${GROUPS.map(([g,l])=>`${l.toLowerCase()} ${d7[g]}`).join(" · ")}.${pc.of?` Pull-up practice ticked on ${pc.done} of ${pc.of} non-vertical sessions (28 d).`:""}</p>`;
 }
 /* v15: body scans. Fat mass and fat-free mass are computed (weight × fat %), never typed. A scan whose body water is
    1.5+ points off the median of the others is marked: hydration moves an impedance fat % by itself. */
@@ -2629,6 +2766,12 @@ function waterOff(b, all){
   if(o.length<3) return false; const med=o.length%2?o[(o.length-1)/2]:(o[o.length/2-1]+o[o.length/2])/2;
   return Math.abs(b.water-med)>=1.5;
 }
+/* v15.3: with a scan at every visit one scan is noise; four against the four before is a trend */
+function fourScans(all){
+  const f=all.filter(b=>b.fat!=null); if(f.length<8 || f[f.length-8].ts<Date.now()-120*864e5) return "";   /* eight scans inside four months */
+  const m=(a,k)=>a.reduce((s,b)=>s+k(b),0)/a.length, A=f.slice(-4), B=f.slice(-8,-4), ffm=b=>b.kg-fatKg(b), d=x=>(x>=0?"+":"")+round1(x);
+  return `<p class="info" style="margin:6px 0 0">Last 4 scans against the 4 before (averages): fat-free ${d(m(A,ffm)-m(B,ffm))} kg, fat mass ${d(m(A,fatKg)-m(B,fatKg))} kg, weight ${d(m(A,b=>b.kg)-m(B,b=>b.kg))} kg.</p>`;
+}
 function fatKg(b){ return b.fat!=null ? round1(b.kg*b.fat/100) : null; }
 function renderBody(){
   const box=document.getElementById("bodyBox"); if(!box) return;
@@ -2637,14 +2780,17 @@ function renderBody(){
   const yr=t=>new Date(t).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"2-digit"});
   box.innerHTML=`<table class="bodytbl"><tr><th>Scan</th><th>Weight</th><th>Fat %</th><th>Muscle</th><th>Fat</th><th>Fat-free</th></tr>`+
     rows.map(b=>{ const q=waterOff(b,all), f1=x=>x==null?"–":(+x).toFixed(1); return `<tr><td>${yr(b.ts)}</td><td>${f1(b.kg)}</td><td${q?' class="q"':""}>${b.fat!=null?f1(b.fat)+(q?" ?":""):"–"}</td><td>${f1(b.mm)}</td><td>${f1(fatKg(b))}</td><td>${b.fat!=null?f1(b.kg-fatKg(b)):"–"}</td></tr>`; }).join("")+`</table>`+
-    (all.length>1 ? `<p class="info" style="margin:8px 0 0">Since ${yr(f.ts)} (${all.length} scans): weight ${d(l.kg,f.kg)} kg${l.mm!=null&&f.mm!=null?`, muscle ${d(l.mm,f.mm)} kg`:""}${fatKg(l)!=null&&fatKg(f)!=null?`, fat mass ${d(fatKg(l),fatKg(f))} kg`:""}. Masses in kg; "?" marks a scan whose body water was 1.5+ points off your usual, so its fat % is less trustworthy.</p>` : "");
+    (all.length>1 ? `<p class="info" style="margin:8px 0 0">Since ${yr(f.ts)} (${all.length} scans): weight ${d(l.kg,f.kg)} kg${l.mm!=null&&f.mm!=null?`, muscle ${d(l.mm,f.mm)} kg`:""}${fatKg(l)!=null&&fatKg(f)!=null?`, fat mass ${d(fatKg(l),fatKg(f))} kg`:""}. Masses in kg; "?" marks a scan whose body water was 1.5+ points off your usual, so its fat % is less trustworthy.</p>` : "")+
+    fourScans(all);
+  const fc=document.getElementById("ffmChart"), fp=all.filter(b=>b.fat!=null).map(b=>({x:b.ts, y:round1(b.kg-fatKg(b))}));
+  if(fc) fc.innerHTML = fp.length>1 ? `<p class="info" style="margin:12px 0 0"><b>Fat-free mass, every scan</b> (kg): the number the gain phase is for.</p>`+lineChart(fp,{color:"var(--ok)", unit:"kg", h:120, dots:fp, dotColor:"var(--ok)"}) : "";
 }
 function renderPhase(){
   const box=document.getElementById("phaseBox"), eat=document.getElementById("eatBox"); if(!box) return;
   const ph=phaseStatus(), t=ymd(), nx=nextPhase(t);
   if(ph){
     const p=ph.p;
-    box.innerHTML=`<p class="phase"><b>${p.n}</b> · week ${ph.wk} · ${fmtDate(new Date(p.from+"T12:00").getTime())} → ${fmtDate(new Date(p.to+"T12:00").getTime())} · target today <b>${round1(ph.t)} kg</b> (±0.5)${ph.le?` · last <b>${ph.le.kg} kg</b> ${fmtDate(ph.le.ts)} · ${ph.verdict}`:" · no weigh-in yet"}</p>`+
+    box.innerHTML=`<p class="phase"><b>${p.n}</b> · week ${ph.wk} · ${fmtDate(new Date(p.from+"T12:00").getTime())} → ${fmtDate(new Date(p.to+"T12:00").getTime())} · target today <b>${round1(ph.t)} kg</b> (±0.5)${ph.le?(ph.nAvg>1?` · 7-day average <b>${ph.avg} kg</b> (${ph.nAvg} weigh-ins)`:` · last <b>${ph.le.kg} kg</b> ${fmtDate(ph.le.ts)}`)+` · ${ph.verdict}`:" · no weigh-in yet"}</p>`+
       (ph.hold?`<p class="info" style="margin:6px 0 0;color:var(--warn)">Surplus on hold: ${ph.sess14} sessions in the last 14 days. Eat at maintenance, keep the protein, and add the ~250 kcal once two weeks reach 5 sessions.</p>`:"");
   } else if(nx){
     box.innerHTML=`<p class="phase"><b>${nx.n}</b> starts ${fmtDate(new Date(nx.from+"T12:00").getTime())}: weigh in that week to set the start line.</p>`;
@@ -2654,10 +2800,10 @@ function renderPhase(){
     <p>Anchors, not counting: hit the protein per meal, keep the smoothie and the creatine, let hunger set the carbs. The scale decides the rest: two weeks outside the band, move 150 kcal. Double days (padel + squash on a Tuesday) are never light days.</p></details>`;
 }
 function lineChart(points, opts){
-  const W=640, H=opts.h||150, P={l:34,r:10,t:10,b:20};
+  const W=360, H=opts.h||140, P={l:34,r:8,t:opts.unit?18:10,b:20};
   const series=[points].concat(opts.extra||[]).filter(s=>s && s.pts && s.pts.length>1);
   const primaryOk = points && points.length>1;
-  const all=(primaryOk?points:[]).concat(...(opts.extra||[]).map(s=>s.pts||[]));
+  const all=(primaryOk?points:[]).concat(...(opts.extra||[]).map(s=>s.pts||[]), opts.dots||[]);
   if(all.length<2) return `<p class="info" style="margin:6px 0">Not enough data yet — needs 2+ entries.</p>`;
   const xs=all.map(p=>p.x), ys=all.map(p=>p.y);
   const x0=Math.min(...xs), x1=Math.max(...xs);
@@ -2670,12 +2816,14 @@ function lineChart(points, opts){
   let s=`<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="img">`;
   [ymin,(ymin+ymax)/2,ymax].forEach(v=>{ s+=`<line x1="${P.l}" y1="${round1(sy(v))}" x2="${W-P.r}" y2="${round1(sy(v))}" stroke="var(--line)" stroke-width="1"/>
     <text x="${P.l-4}" y="${round1(sy(v))+3}" text-anchor="end" class="axis">${round1(v)}</text>`; });
-  s+=`<text x="${P.l}" y="${H-5}" class="axis">${fmtDate(x0)}</text>
-      <text x="${W-P.r}" y="${H-5}" text-anchor="end" class="axis">${fmtDate(x1)}</text>`;
-  if(opts.unit) s+=`<text x="6" y="${P.t+4}" class="axis">${opts.unit}</text>`;
+  const fx=t=> x1-x0>300*864e5 ? new Date(t).toLocaleDateString("en-GB",{month:"short",year:"2-digit"}) : fmtDate(t);
+  s+=`<text x="${P.l}" y="${H-5}" class="axis">${fx(x0)}</text>
+      <text x="${W-P.r}" y="${H-5}" text-anchor="end" class="axis">${fx(x1)}</text>`;
+  if(opts.unit) s+=`<text x="${P.l-4}" y="10" text-anchor="end" class="axis">${opts.unit}</text>`;
   if(primaryOk) s+=`<path d="${path(points)}" fill="none" stroke="${opts.color}" stroke-width="2.5" stroke-linejoin="round"/>`;
   (opts.extra||[]).forEach(se=>{ if(se.pts && se.pts.length>1)
     s+=`<path d="${path(se.pts)}" fill="none" stroke="${se.color}" stroke-width="2.5" stroke-linejoin="round"/>`; });
+  (opts.dots||[]).forEach(p=>{ s+=`<circle cx="${round1(sx(p.x))}" cy="${round1(sy(p.y))}" r="2.2" fill="${opts.dotColor||opts.color}" opacity=".5"/>`; });
   if(primaryOk){ const lp=points[points.length-1];
     s+=`<circle cx="${round1(sx(lp.x))}" cy="${round1(sy(lp.y))}" r="4" fill="${opts.color}"/>`; }
   return s+`</svg>`;
@@ -2738,14 +2886,16 @@ function readinessStrip(){
   return s+`</svg>`;
 }
 function renderTrends(){
-  renderStats(); renderBalance(); renderDose(); renderActivity(); renderPhase(); renderBody();
+  renderStats(); renderKeyLifts(); renderBalance(); renderDose(); renderActivity(); renderPhase(); renderBody();
   const rl=readyList(), tx=d=>new Date(d+"T12:00").getTime();
   const pick=k=>rl.filter(r=>r[k]!=null).map(r=>({x:tx(r.d), y:r[k]}));
   document.getElementById("readyChart").innerHTML=readinessStrip();
   { const pts=(state.bw||[]).filter(e=>e.ts>Date.now()-365*864e5).map(e=>({x:e.ts,y:e.kg})), ph=phaseStatus(), extra=[];
     if(ph){ const a=new Date(phaseStart(ph.p).from+"T12:00").getTime(), b=Date.now();
       [[-0.5,"#8fa3b8"],[0.5,"#8fa3b8"]].forEach(([o,c])=>extra.push({color:c, pts:[{x:a,y:ph.start+o},{x:b,y:ph.t+o}]})); }
-    document.getElementById("bwChart").innerHTML=lineChart(pts,{color:"var(--accent2)",unit:"kg",extra}); }
+    /* v15.3: a weigh-in at every visit is noise day to day; the line is the 7-day average once there are 3+ weigh-ins */
+    const avg7=pts.map(p=>{ const w=pts.filter(q=>q.x<=p.x && q.x>p.x-7*864e5); return {x:p.x, y:round1(w.reduce((s,q)=>s+q.y,0)/w.length)}; });
+    document.getElementById("bwChart").innerHTML=lineChart(pts.length>=3?avg7:pts,{color:"var(--accent2)",unit:"kg",extra, dots:pts, dotColor:"var(--accent2)"}); }
 
   const stalls=stalledLifts().map(s=>s.id);
   const rows=[];
@@ -2783,6 +2933,15 @@ document.getElementById("bwSave").onclick=()=>{
 /* =====================================================================
    Check-in, backup, import/export
 ===================================================================== */
+/* v15.3: the planned time from one set of a lift to its next: its own rest, or in a superset the whole round (every
+   partner's rest plus ~45 s for each partner's set). Comparing a superset lift's real gap with its own 0 s was meaningless. */
+function plannedGap(id, dayId){
+  for(const wk of ["A","B"]) for(const d of PROGRAM[wk].days){ if(dayId && d.id!==dayId) continue;
+    for(const blk of d.blocks){ const ii=blk.items.findIndex(x=>x.id===id); if(ii<0) continue;
+      if(!blk.superset) return restFor(blk.items[ii], blk, ii);
+      return blk.items.reduce((s,x,j)=>s+restFor(x, blk, j), 0) + 45*(blk.items.length-1); } }
+  return dayId ? plannedGap(id, null) : (REST[id]!=null ? REST[id] : 90);
+}
 /* v15: what the set-level days say. Counted from meta.setsFrom; days before it have the top set only and stay out. */
 function setLevelStats(days){
   if(!state.meta.setsFrom) return null;
@@ -2794,11 +2953,11 @@ function setLevelStats(days){
     n++; sets+=e.sets.length; nDrop+=e.sets.length-wk.length; drops.push((wk[wk.length-1].r||0)-(wk[0].r||0));
     const k=mainIds.has(id)?"main":"acc", c=catalogItem(id), it=c?c.it:{id};
     for(let i=1;i<e.sets.length;i++){ if(e.sets[i].d) continue; const g=(e.sets[i].ts-e.sets[i-1].ts)/1000; if(g>15 && g<900) rests[k].push(g); }
-    sugg[k].push(REST[id]!=null?REST[id]:(k==="main"?150:90));
+    sugg[k].push(plannedGap(id, state.sessions[ymd(new Date(e.ts))]));
   }));
   if(!n) return `Set-level logging since ${state.meta.setsFrom}: no lift with 2+ sets in ${days} d yet`;
   const med=a=>{ const x=a.slice().sort((p,q)=>p-q); return x.length ? (x.length%2?x[(x.length-1)/2]:(x[x.length/2-1]+x[x.length/2])/2) : null; };
-  const rs=k=>rests[k].length ? `${fmtRest(Math.round(med(rests[k])))} (suggested ${fmtRest(Math.round(med(sugg[k])))}, n=${rests[k].length})` : "–";
+  const rs=k=>rests[k].length ? `${fmtRest(Math.round(med(rests[k])))} (planned ${fmtRest(Math.round(med(sugg[k])))} incl. superset partners, n=${rests[k].length})` : "–";
   return `Set-level logging since ${state.meta.setsFrom}: ${n} lift-sessions with 2+ sets (${round1(sets/n)} sets each${nDrop?`, ${nDrop} drop sets`:""}) · reps first → last work set ${round1(drops.reduce((s,x)=>s+x,0)/n)} on average · rest between sets, median: main lifts ${rs("main")}, accessories ${rs("acc")}`;
 }
 /* v15: sport feel against the gym. A lower-body session the same day or 1–2 days before vs none. */
@@ -2848,7 +3007,7 @@ function buildCheckin(){
       L.push(`Body scans: ${sc.length} since ${ymd(new Date(a.ts))} · latest ${ymd(new Date(z.ts))}: ${scanText(z)}, fat mass ${fatKg(z)!=null?fatKg(z):"–"} kg, fat-free ${z.fat!=null?round1(z.kg-fatKg(z)):"–"} kg${waterOff(z,sc)?" (water off usual: read the fat % with care)":""}`+
         (prev?` · vs previous (${ymd(new Date(prev.ts))}): weight ${dd(z.kg,prev.kg)}${z.mm!=null&&prev.mm!=null?`, muscle ${dd(z.mm,prev.mm)}`:""}${fatKg(z)!=null&&fatKg(prev)!=null?`, fat mass ${dd(fatKg(z),fatKg(prev))}`:""} kg`:"")); }
   }
-  { const ph=phaseStatus(); if(ph) L.push(`Phase: ${ph.p.n} week ${ph.wk} (${ph.p.from} → ${ph.p.to}, ${ph.p.rate>0?"+":""}${ph.p.rate} kg/wk) · start ${ph.start} kg · target today ${round1(ph.t)} kg · ${ph.verdict}${ph.hold?` · surplus on hold: ${ph.sess14} sessions in 14 days (5+ wanted)`:""}`); }
+  { const ph=phaseStatus(); if(ph) L.push(`Phase: ${ph.p.n} week ${ph.wk} (${ph.p.from} → ${ph.p.to}, ${ph.p.rate>0?"+":""}${ph.p.rate} kg/wk) · start ${ph.start} kg · target today ${round1(ph.t)} kg${ph.nAvg>1?` · 7-day average ${ph.avg} kg (${ph.nAvg} weigh-ins)`:""} · ${ph.verdict}${ph.hold?` · surplus on hold: ${ph.sess14} sessions in 14 days (5+ wanted)`:""}`); }
   const rl=readyList();
   if(rl.length){
     const avg=a=>round1(a.reduce((s,x)=>s+x,0)/a.length);
@@ -2883,12 +3042,14 @@ function buildCheckin(){
     L.push(""); L.push("## Sport & activity (28 d)");
     a28.forEach(a=>L.push(`- ${a.date} ${dow(a.date)}: ${actName(a)} · ${a.min} min · ${effortName(a.rpe)} (${a.rpe})${a.legs?` · legs ${a.legs}/5`:""}${a.play?` · played ${a.play}/5`:""}${a.note?` · ${a.note}`:""}`));
   }
-  const notes=state.notesArr.slice(-8);
+  let notes=state.notesArr.filter(n=>n.ts>=Date.now()-28*864e5).slice(-40); if(notes.length<8) notes=state.notesArr.slice(-8);
   if(notes.length){
     L.push(""); L.push("## Recent notes");
     /* a note written on a day without a session carries the tab that happened to be open: say so instead */
     notes.forEach(n=>{ const d=ymd(new Date(n.ts)); L.push(`- ${d} (${state.sessions[d]?n.day:"rest day"}): ${n.text}`); });
   }
+  { const dr=drafts(); if(dr.note || dr.idea){ L.push(""); L.push("## Written but not logged (drafts on this phone)");
+      if(dr.note) L.push(`- note: ${dr.note.trim()}`); if(dr.idea) L.push(`- app idea: ${dr.idea.trim()}`); } }
   const ideas=(state.ideas||[]).filter(i=>!i.done);
   if(ideas.length){
     L.push(""); L.push("## App ideas (open, kept apart from the training notes)");
@@ -3113,7 +3274,7 @@ const dayOfTs=ts=>ymd(new Date(ts));
 const KEYED={
   logs:     st=>{ const m=new Map(); Object.keys(st.logs||{}).forEach(id=>(st.logs[id]||[]).forEach(e=>m.set(id+"|"+dayOfTs(e.ts), {id,e}))); return m; },
   acts:     st=>new Map((st.acts||[]).map(a=>[String(a.ts), a])),
-  notesArr: st=>new Map((st.notesArr||[]).map(n=>[n.day+"|"+dayOfTs(n.ts), n])),
+  notesArr: st=>new Map((st.notesArr||[]).map(n=>[String(n.ts), n])),   /* v15.3: several notes a session, one entry each */
   ready:    st=>new Map(Object.entries(st.ready||{})),
   sessions: st=>new Map(Object.entries(st.sessions||{})),
   done:     st=>new Map(Object.entries(st.done||{})),
@@ -3273,11 +3434,11 @@ async function syncNow(opts){
       const f=await ghGet(STATE_PATH);
       let remote=null;
       if(f.content){ try{ remote=JSON.parse(f.content); }catch(e){ throw new Error("state.json in the repo isn't valid JSON — fix or delete it there"); } }
-      const merged=mergeState(state, remote, base), text=remoteText(merged);
-      if(f.content!==null && text===f.content){ commitSync(merged, text, before, opts); planSoon(); return {ok:true, pushed:false}; }
+      const snap=JSON.stringify(state), merged=mergeState(state, remote, base), text=remoteText(merged);
+      if(f.content!==null && text===f.content){ commitSync(merged, text, before, opts, snap); planSoon(); return {ok:true, pushed:false}; }
       const n=Object.values(merged.logs).reduce((s,a)=>s+a.length,0);
       const res=await ghPut(STATE_PATH, text, f.sha, `state · ${ymd()} · ${n} lift entries · ${(merged.acts||[]).length} sport`);
-      if(!res.stale){ commitSync(merged, text, before, opts); planSoon(); return {ok:true, pushed:true}; }
+      if(!res.stale){ commitSync(merged, text, before, opts, snap); planSoon(); return {ok:true, pushed:true}; }
     }
     syncInfo.pending=true; syncInfo.lastFailAt=Date.now(); saveSyncInfo();
     if(opts.render!==false){ refreshSyncUi(); renderStrip(); }
@@ -3290,15 +3451,20 @@ async function syncNow(opts){
     return {ok:false, reason:e && e.message ? e.message : String(e)};
   }finally{ _syncing=false; }
 }
-function commitSync(merged, text, before, opts){
+function commitSync(merged, text, before, opts, snap){
+  /* v15.3: anything changed while the request was in flight (a set logged, a note) is merged back in, not overwritten:
+     until now the state from before the request came back and took it away (his 29 Nov notes lost their ends) */
+  const moved = !!snap && JSON.stringify(state)!==snap;
+  if(moved) merged=mergeState(state, merged, JSON.parse(snap));
   state=merged;
   try{ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }catch(e){}
   syncInfo.base=text; syncInfo.lastSyncAt=Date.now(); syncInfo.pending=false;
   syncInfo.lastError=""; syncInfo.lastFailAt=null; saveSyncInfo();
   if(opts.render!==false){
-    if(remoteText(state)!==before){ syncWeekButtons(); renderDayTabs(); renderDay(); }
+    if(remoteText(state)!==before){ syncWeekButtons(); renderDayTabs(); if(noteFocused()) renderLater=true; else renderDay(); }
     renderStrip(); refreshBackupUi(); refreshSyncUi();
   }
+  if(moved) schedulePush();
 }
 function schedulePush(){
   if(!syncReady() || typeof setTimeout!=="function") return;
