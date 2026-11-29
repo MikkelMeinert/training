@@ -767,13 +767,13 @@ A:{days:[
          how:"Full hang to chin over the bar, 2–3 min between pull-up sets with a set of back extensions in each rest. Log your FIRST set: it's the one that tracks strength. Reps climb to 8 on that first set before any weight goes on; then +2.5 kg on a belt and back to 5. Adding weight at 5–6 reps would cut you to 2–3 reps a set — less practice, not more strength. kg = added load (0 = bodyweight, negative = assistance).",
          cue:"Set the shoulder blades down first, then pull the chest to the bar."},
         BACKEXT_V]},
-      {label:"One barbell · superset", superset:true, items:[
+      {label:"Press + curl, two bars · superset", superset:true, items:[
         {id:"ohp", n:"Overhead press (barbell)", rx:"3×6–8 · RIR 1, last set to failure + drop set", type:"wr", st:2.5, start:{w:25,r:6}, cls:"push", drop:true, bar:20,
          gate:{k:"sh",lvl:2,act:"No overhead pressing today. Add a set of face-pulls instead — pulling is the treatment."},
-         how:"Standing barbell press, 6–8 reps. Sets 1 and 2 stop with a rep or two in hand; the last set goes to failure (every clean rep there is, no lean-back), and that set decides next week's load. Then the drop: strip to about 75% (30 kg → 22.5 kg, the curl's weight, so the bar is set for the curl) and press to failure again. Landmine is the fallback on a grumbly day.",
+         how:"Standing barbell press, 6–8 reps. Sets 1 and 2 stop with a rep or two in hand; the last set goes to failure (every clean rep there is, no lean-back), and that set decides next week's load. Then the drop: strip to about 75% (30 kg → 22.5 kg) and press to failure again. Your own bar, so the press progresses on its own and never waits for the curl. Landmine is the fallback on a grumbly day.",
          cue:"Glutes tight, ribs down, bar over mid-foot at lockout."},
-        {id:"bb-curl", n:"Barbell curl (same bar)", rx:"3×8–10 · last set to failure + drop set", type:"wr", st:2.5, start:{w:20,r:8}, cls:"pull", drop:true, bar:20,
-         how:"Same bar as the press, your design: after the press's drop set the bar is already at curl weight. Last set to failure, then strip to the empty bar (20 kg) and curl to failure again; if the empty bar is all you curl, rest 15 s and go again at the same load.",
+        {id:"bb-curl", n:"Barbell curl", rx:"3×8–10 · last set to failure + drop set", type:"wr", st:2.5, start:{w:20,r:8}, cls:"pull", drop:true, bar:20,
+         how:"Its own bar next to the press bar (your setup since 29 Nov: two bars, so each lift progresses at its own pace; the press will pull ahead). Last set to failure, then strip to the empty bar (20 kg) and curl to failure again; if the empty bar is all you curl, rest 15 s and go again at the same load.",
          cue:"Elbows pinned to the ribs — curl it, don't swing it."}]},
       {label:"Vertical back-off", items:[
         {id:"latpulldown", n:"Lat pulldown", rx:"3×8–10 · RIR 1, last set to failure + drop set", type:"wr", st:2.5, start:{w:50,r:8}, cls:"pull", drop:true,
@@ -868,13 +868,13 @@ B:{days:[
          how:"Same lift, 3 s on the way down every rep — more time under tension at long lat lengths, the B-week variant. Expect a rep or two fewer than week A. Log the first set. kg = added load (0 = bodyweight, negative = assistance).",
          cue:"Blades down first, pull, then lower for a slow three."},
         BACKEXT_V]},
-      {label:"One barbell · superset", superset:true, items:[
+      {label:"Press + curl, two bars · superset", superset:true, items:[
         {id:"ohp", n:"Overhead press (barbell)", rx:"3×6–8 · RIR 1, last set to failure + drop set", type:"wr", st:2.5, start:{w:25,r:6}, cls:"push", drop:true, bar:20,
          gate:{k:"sh",lvl:2,act:"No pressing. Extra face-pulls instead."},
          how:"Same as week A: two sets with a rep or two in hand, the last to failure, then strip the bar to about 75% and press to failure again. The last set decides next week's load.",
          cue:"Ribs down, no lean-back."},
-        {id:"bb-curl", n:"Barbell curl (same bar)", rx:"3×8–10 · last set to failure + drop set", type:"wr", st:2.5, start:{w:20,r:8}, cls:"pull", drop:true, bar:20,
-         how:"Same bar as the press. Last set to failure, then strip to the empty bar and curl to failure again.",
+        {id:"bb-curl", n:"Barbell curl", rx:"3×8–10 · last set to failure + drop set", type:"wr", st:2.5, start:{w:20,r:8}, cls:"pull", drop:true, bar:20,
+         how:"Its own bar next to the press bar. Last set to failure, then strip to the empty bar and curl to failure again.",
          cue:"Elbows pinned."}]},
       {label:"Vertical back-off", items:[
         {id:"latpulldown", n:"Lat pulldown (wide)", rx:"3×8–10 · RIR 1, last set to failure + drop set", type:"wr", st:2.5, start:{w:50,r:8}, cls:"pull", drop:true,
@@ -2933,14 +2933,17 @@ document.getElementById("bwSave").onclick=()=>{
 /* =====================================================================
    Check-in, backup, import/export
 ===================================================================== */
-/* v15.3: the planned time from one set of a lift to its next: its own rest, or in a superset the whole round (every
-   partner's rest plus ~45 s for each partner's set). Comparing a superset lift's real gap with its own 0 s was meaningless. */
+/* v15.3: the planned time from one LOGGED set of a lift to the next. A log tap comes at the end of a set, so tap to tap
+   is the rest plus the next set itself (~40 s, SET_SEC), and in a superset the whole round: every item's rest plus every
+   item's set. (First version left the lift's own set out and read 29 Nov as "a minute over the timers"; he had kept to
+   them, his correction the same evening.) */
+const SET_SEC=40;
 function plannedGap(id, dayId){
   for(const wk of ["A","B"]) for(const d of PROGRAM[wk].days){ if(dayId && d.id!==dayId) continue;
     for(const blk of d.blocks){ const ii=blk.items.findIndex(x=>x.id===id); if(ii<0) continue;
-      if(!blk.superset) return restFor(blk.items[ii], blk, ii);
-      return blk.items.reduce((s,x,j)=>s+restFor(x, blk, j), 0) + 45*(blk.items.length-1); } }
-  return dayId ? plannedGap(id, null) : (REST[id]!=null ? REST[id] : 90);
+      if(!blk.superset) return restFor(blk.items[ii], blk, ii) + SET_SEC;
+      return blk.items.reduce((s,x,j)=>s+restFor(x, blk, j), 0) + SET_SEC*blk.items.length; } }
+  return dayId ? plannedGap(id, null) : (REST[id]!=null ? REST[id] : 90) + SET_SEC;
 }
 /* v15: what the set-level days say. Counted from meta.setsFrom; days before it have the top set only and stay out. */
 function setLevelStats(days){
@@ -2957,7 +2960,7 @@ function setLevelStats(days){
   }));
   if(!n) return `Set-level logging since ${state.meta.setsFrom}: no lift with 2+ sets in ${days} d yet`;
   const med=a=>{ const x=a.slice().sort((p,q)=>p-q); return x.length ? (x.length%2?x[(x.length-1)/2]:(x[x.length/2-1]+x[x.length/2])/2) : null; };
-  const rs=k=>rests[k].length ? `${fmtRest(Math.round(med(rests[k])))} (planned ${fmtRest(Math.round(med(sugg[k])))} incl. superset partners, n=${rests[k].length})` : "–";
+  const rs=k=>rests[k].length ? `${fmtRest(Math.round(med(rests[k])))} (planned ${fmtRest(Math.round(med(sugg[k])))}: rest + the set itself, superset partners included, n=${rests[k].length})` : "–";
   return `Set-level logging since ${state.meta.setsFrom}: ${n} lift-sessions with 2+ sets (${round1(sets/n)} sets each${nDrop?`, ${nDrop} drop sets`:""}) · reps first → last work set ${round1(drops.reduce((s,x)=>s+x,0)/n)} on average · rest between sets, median: main lifts ${rs("main")}, accessories ${rs("acc")}`;
 }
 /* v15: sport feel against the gym. A lower-body session the same day or 1–2 days before vs none. */
