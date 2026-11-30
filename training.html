@@ -552,7 +552,7 @@
   <button id="tab-more"><svg viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="18.5" cy="12" r="1.2"/></svg>More<span id="moreDot" class="hidden dot"></span></button>
 </nav>
 
-<footer>Training · 29 Nov 2026 · app v15.3</footer>
+<footer>Training · 30 Nov 2026 · app v15.4</footer>
 
 <script>
 "use strict";
@@ -945,7 +945,7 @@ Object.keys(RETIRED).forEach(k => { if(!EXMETA[k]) EXMETA[k] = RETIRED[k]; });
    State
 ===================================================================== */
 const STORE_KEY = "mikkel_training_v2";
-const APP_VER = "v15.3";
+const APP_VER = "v15.4";
 
 function blankState(){
   return {logs:{}, bw:[], done:{}, notesArr:[], ready:{}, sessions:{}, acts:[], extra:{}, prac:{}, off:[], ideas:[],
@@ -1964,6 +1964,11 @@ function didForPlan(){
 function suggestion(){
   const off=offOn(ymd());
   if(off) return {id:null, nudge:"", msg:`${OFF_KINDS[off.kind]||"Off"} since ${fmtD(off.from)}: nothing is due. Tap "I'm back" in the Sport card when you are`+(off.kind==="away"?".":off.kind==="injured"?". Train around it if it allows; the amber lines on the cards still apply.":"; the first session back is lighter by itself.")};
+  const ws=weekSuggestion();
+  if(ws){ const t=ymd(), f=ws.id ? fitOn(ws.id, t) : null;
+    if(f){ ws.at={start:f.start, end:f.end}; ws.msg=ws.msg.replace(nameOf(ws.id)+(sportLabelOn(t)?" (":"."), nameOf(ws.id)+", "+f.start+" to "+f.end+(sportLabelOn(t)?" (":"."));
+           if(f.fuel) ws.msg=ws.msg.replace(/(Suggested today: [^.]*\.)/, "$1 Sport today too: eat extra before and through the day."); }
+    ws.weekNote=false; ws.nudge=staleNudge(ws.id); ws.msg+=ws.nudge; return ws; }
   const dp=didForPlan();
   const t=ymd(), s=planFor(new Date().getDay(), dp.did,
     {"lower-power":daysSince(lastDoneOf("lower-power")), "lower-strength":daysSince(lastDoneOf("lower-strength"))},
@@ -1974,6 +1979,110 @@ function suggestion(){
          if(f.fuel) s.msg+=" Sport today too: eat extra before and through the day."; }
   const wn=weekNote(); s.weekNote=!!wn;
   s.nudge=staleNudge(s.id); s.msg+=s.nudge+scheduleNote()+wn; return s;
+}
+/* =====================================================================
+   v15.4 (30 Nov 2026, his ask: "the planner should know my week, we have an Overblik app for this"): the week planner.
+   The calendar already reached the app (week.json), but planFor() places one day at a time against the standing week
+   (Mon posterior · Wed vertical · Thu strength · weekend horizontal) and cannot see that this week is not that week. On
+   30 Nov it offered the posterior day two days after Saturday's strength day, the morning after a hard 2.5 h ride, with
+   volleyball that evening, and pushed the most overdue session to the weekend.
+   weekPlan() places the four sessions over every day the calendar covers, all at once: each placement must have a
+   window (fitOn: his same-day sport rules, the morning after a late game, weekends from 10:00, his own bookings) and
+   keep the leg-day spacing; among the placements that do, it takes the one that costs least: a session left out of the
+   week (more when it is overdue), a stale session placed late, two upper days or two hamstring days back to back, a leg
+   day after heavy court, Lower · strength the day before volleyball. Four sessions over seven days is at most 8^4
+   placements, so it simply tries them all. Without a fresh calendar week the standing week and planFor() still apply.
+===================================================================== */
+let WEEKPLAN_FROM="2026-11-30";   /* let: the suite pins the v13.3 day-by-day planner in its calendar section */
+const UPPER_IDS=["upper-vert","upper-horiz"], HAM_IDS=["lower-power","lower-strength","upper-horiz"];
+const MISS_COST={"lower-strength":16, "upper-vert":14, "lower-power":13, "upper-horiz":12};   /* his order of protection, 18 Nov */
+const DOW_SHORT=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"], DOW_LONG=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+/* court load on a day: what he logged, else what the calendar plans (overlapping entries counted once, at Hard 7) */
+function courtLoad(dstr){
+  const a=actsBetween(dstr,dstr).filter(isCourt);
+  if(a.length) return {min:a.reduce((s,x)=>s+(x.min||0),0), load:a.reduce((s,x)=>s+(x.min||0)*(x.rpe||5),0)};
+  const x=weekDay(dstr); if(!x) return {min:0, load:0};
+  const iv=(x.sport||[]).filter(p=>/volley|padel|squash|tennis|badminton/.test(p.kind)).map(p=>[toMin(p.start), toMin(p.end,1)]).sort((p,q)=>p[0]-q[0]);
+  let min=0, end=-1; iv.forEach(([s0,e0])=>{ const s1=Math.max(s0,end); if(e0>s1){ min+=e0-s1; end=e0; } });
+  return {min, load:min*7};
+}
+function heavyCourt(dstr){ const c=courtLoad(dstr); return c.min>=150 || c.load>=600; }
+function volleyDay(dstr){ const v=volleyOn(dstr); return v===null ? (weekState().ok ? false : volleyMonday(dstr) && new Date(dstr+"T12:00").getDay()===1) : v; }
+function weekPlan(t){
+  t=t||ymd();
+  if(!weekState().ok || t<WEEKPLAN_FROM) return null;
+  const days=[]; for(let i=0;i<7;i++){ const d=dateShift(-i,t); if(!weekDay(d)) break; days.push(d); }
+  if(!days.length) return null;
+  const today=state.sessions[t] && CORE.indexOf(state.sessions[t])>=0 ? state.sessions[t] : null;
+  /* what is already done: every core session of the last 14 days (today's included) */
+  const hist=Object.keys(state.sessions).filter(d=>d<=t && d>=dateShift(14,t) && CORE.indexOf(state.sessions[d])>=0).map(d=>({d, id:state.sessions[d]}));
+  const opts={};
+  CORE.forEach(id=>{
+    opts[id]=[-1];
+    if(id===today) return;                                     /* done today: nothing more to place */
+    days.forEach((d,i)=>{ if(i===0 && today) return; if(offOn(d)) return; if(fitOn(id,d)) opts[id].push(i); });
+  });
+  const ids=CORE.slice(), lastBefore=(id,d)=>{ let l=null; hist.forEach(h=>{ if(h.id===id && h.d<d && (!l || h.d>l)) l=h.d; }); return l; };
+  let best=null;
+  const cost=pl=>{
+    const used={}; for(const id of ids){ const i=pl[id]; if(i<0) continue; if(used[i]) return Infinity; used[i]=1; }
+    const ev=hist.concat(ids.filter(id=>pl[id]>=0).map(id=>({d:days[pl[id]], id, planned:true}))).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
+    let c=0;
+    for(let a=0;a<ev.length;a++) for(let b=a+1;b<ev.length;b++){
+      const A=ev[a], B=ev[b], g=dayDiff(A.d,B.d); if(!A.planned && !B.planned) continue; if(g>6) continue;
+      if(A.id===B.id && g<3) return Infinity;                                        /* the same session twice inside three days */
+      if(A.id==="lower-strength" && B.id==="lower-power" && g<3) return Infinity;      /* strength makes the soreness: 3 days to the posterior day */
+      if(A.id==="lower-power" && B.id==="lower-strength" && g<1) return Infinity;
+      if(g===1 && UPPER_IDS.indexOf(A.id)>=0 && UPPER_IDS.indexOf(B.id)>=0) c+=5;     /* the same pull, press and arm muscles two days running */
+      if(g===1 && HAM_IDS.indexOf(A.id)>=0 && HAM_IDS.indexOf(B.id)>=0) c+=2;         /* hamstrings two days running (his graft side) */
+    }
+    for(const id of ids){
+      const i=pl[id], since=daysSince(lastBefore(id, days[0]) || lastDoneOf(id));
+      if(i<0){ c+=MISS_COST[id]+(since>=10?5:0); continue; }
+      const d=days[i], dw=new Date(d+"T12:00").getDay();
+      c+=0.3*i*(1+Math.min(since,28)/7);                                             /* an overdue session wants the early days */
+      if(id.indexOf("lower")===0 && i>0 && heavyCourt(dateShift(1,d))) c+= id==="lower-strength" ? 3 : 1;   /* the app would hold the loads */
+      if(id==="lower-strength" && volleyDay(dateShift(-1,d))) c+=3;                    /* trimmed the day before volleyball */
+      if(slotsFor(id, ctxOn(d))[0]===dw) c-=1;                                         /* the familiar slot, when nothing else decides */
+    }
+    return c;
+  };
+  const rec=(k,pl)=>{ if(k===ids.length){ const c=cost(pl); if(c<Infinity && (!best || c<best.c-1e-9)) best={c, pl:Object.assign({},pl)}; return; }
+    for(const i of opts[ids[k]]){ pl[ids[k]]=i; rec(k+1,pl); } };
+  rec(0,{});
+  if(!best) return null;
+  const plan=ids.filter(id=>best.pl[id]>=0).map(id=>({date:days[best.pl[id]], id})).sort((a,b)=>a.date<b.date?-1:1);
+  return {days, plan, today, hist};
+}
+/* why a session is not today: the first rule that keeps it off (for the line in the header) */
+function notTodayWhy(id, wp){
+  const t=wp.days[0];
+  if(!fitOn(id,t)) return null;
+  const near=wp.hist.filter(h=>h.d<t && dayDiff(h.d,t)<=2).sort((a,b)=>a.d<b.d?1:-1);
+  const ago=d=>{ const g=dayDiff(d,t); return g===1?"yesterday":g+" days ago"; };
+  if(id==="lower-power"){ const s=near.find(h=>h.id==="lower-strength"); if(s) return `${nameOf("lower-strength")} was ${ago(s.d)}, and the posterior day wants three days after it`; }
+  if(UPPER_IDS.indexOf(id)>=0){ const u=near.find(h=>UPPER_IDS.indexOf(h.id)>=0 && dayDiff(h.d,t)===1); if(u) return `${nameOf(u.id)} was yesterday`; }
+  return null;
+}
+function weekSuggestion(){
+  const wp=weekPlan(); if(!wp) return null;
+  const t=wp.days[0], first=wp.plan.find(p=>p.date===t), rest=wp.plan.filter(p=>p.date!==t);
+  const line=rest.length ? " This week: "+rest.map(p=>`${DOW_SHORT[new Date(p.date+"T12:00").getDay()]} ${nameOf(p.id)}${(f=>f?" "+f.start:"")(fitOn(p.id,p.date))}`).join(" · ")+"." : "";
+  const sport=sportLabelOn(t), sp=sport?` (${sport} today)`:"";
+  const missing=CORE.filter(id=>id!==wp.today && !wp.plan.some(p=>p.id===id));
+  const miss=missing.length ? ` No room before ${DOW_LONG[new Date(wp.days[wp.days.length-1]+"T12:00").getDay()]} for ${missing.map(nameOf).join(" or ")}: the next calendar week decides.` : "";
+  if(wp.today) return {id:null, msg:`${nameOf(wp.today)} is in for today${sp}.`+line+miss, week:true};
+  if(first){
+    const c=courtLoad(dateShift(1,t)), why = first.id==="lower-power" ? " Concentric work, RDL at RIR 3; the session ends 2 h before any sport." : "";
+    return {id:first.id, msg:`Suggested today: ${nameOf(first.id)}${sp}.`+why+line+miss, week:true};
+  }
+  const whys=CORE.filter(id=>id!==wp.today).map(id=>notTodayWhy(id,wp)).filter(Boolean);
+  const head = whys.length ? `Rest today: ${whys.slice(0,2).join("; ")}.` : (fitOn(CORE[0],t)===null && CORE.every(id=>!fitOn(id,t)) ? `Rest today: no window in the calendar${sp}.` : `Rest today${sp}: the week fits better without it.`);
+  return {id:null, msg:head+line+miss, week:true};
+}
+function weekReason(id, d){
+  const dw=new Date(d+"T12:00").getDay(), slot=slotsFor(id, ctxOn(d))[0]===dw;
+  return slot ? `${DOW_LONG[dw]} slot, by the week plan` : `${DOW_LONG[dw]}, by the week plan`;
 }
 function nameOf(id){
   const d=PROGRAM.A.days.find(x=>x.id===id); return d?d.day:id;
@@ -3378,6 +3487,8 @@ function planReason(id, dw, dstr, c, lastLower){
 }
 function planCard(){
   const t=ymd(), sim=Object.assign({}, state.sessions), days=[], opened={}, wk=weekState().ok;
+  /* v15.4: on the days the calendar covers, the week plan places the sessions; after them the day-by-day walk goes on */
+  const wp=weekPlan(t), wpDays=wp ? new Set(wp.days) : new Set(), wpOn={}; if(wp) wp.plan.forEach(p=>{ wpOn[p.date]=p.id; });
   const lastOf=(id,d)=>{ const ds=Object.keys(sim).filter(x=>sim[x]===id && x<=d).sort(); return ds.length?ds[ds.length-1]:null; };
   for(let i=0;i<PLAN_DAYS;i++){
     const d=dateShift(-i,t), dw=new Date(d+"T12:00").getDay();
@@ -3387,13 +3498,13 @@ function planCard(){
     if(c.thu && lp && lp<mon && lp>=dateShift(2,mon) && did.indexOf("lower-power")<0) did=did.concat("lower-power");   /* as didForPlan() */
     const gap=id=>{ const l=lastOf(id,d); return l?dayDiff(l,d):999; };
     const logged=(i===0 && sim[d] && CORE.indexOf(sim[d])>=0) ? sim[d] : null;   /* only today can already be logged */
-    const id=logged || planFor(dw, did, {"lower-power":gap("lower-power"), "lower-strength":gap("lower-strength")}, sim[d]||null, c, sportLabelOn(d), wk ? fitsFor(d) : undefined).id;
+    const id=logged || (wpDays.has(d) ? (wpOn[d]||null) : null) || (wpDays.has(d) ? null : planFor(dw, did, {"lower-power":gap("lower-power"), "lower-strength":gap("lower-strength")}, sim[d]||null, c, sportLabelOn(d), wk ? fitsFor(d) : undefined).id);
     if(!id) continue;
     const e={date:d, session:nameOf(id)};
     if(!logged && !opened[id]){ const o=planOpens(id,d); if(o) e.opens=o; opened[id]=1; }
     const f=logged ? null : fitOn(id,d);                      /* v13.3: start and end, only on days the calendar week covers */
     if(f){ e.start=f.start; e.end=f.end; if(f.fuel) e.fuel=true; }
-    e.reason = logged ? "Logged today" : planReason(id, dw, d, c, id==="lower-strength" ? lp : null);
+    e.reason = logged ? "Logged today" : wpDays.has(d) ? weekReason(id, d) : planReason(id, dw, d, c, id==="lower-strength" ? lp : null);
     e.hold=false; days.push(e); sim[d]=id;
   }
   const r=activeReady(), f=k=>(r && (r[k]||0)>=2) ? 1 : 0;
