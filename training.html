@@ -111,6 +111,8 @@
   .offnow{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:12.5px;color:var(--warn);}
   .offnow button{margin-left:auto;}
   .actchip.off{color:var(--txt2);}
+  .calsport{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px;font-size:12.5px;color:var(--txt2);}
+  .calsport span{flex:1 1 190px;}
   .actchip .rt{color:var(--muted);font-variant-numeric:tabular-nums;}
   /* v15: 1–5 ratings (sport feel) and the body-scan form */
   .rate{display:flex;align-items:center;gap:6px;}
@@ -552,7 +554,7 @@
   <button id="tab-more"><svg viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="18.5" cy="12" r="1.2"/></svg>More<span id="moreDot" class="hidden dot"></span></button>
 </nav>
 
-<footer>Training · 30 Nov 2026 · app v15.4</footer>
+<footer>Training · 30 Nov 2026 · app v15.5</footer>
 
 <script>
 "use strict";
@@ -945,7 +947,7 @@ Object.keys(RETIRED).forEach(k => { if(!EXMETA[k]) EXMETA[k] = RETIRED[k]; });
    State
 ===================================================================== */
 const STORE_KEY = "mikkel_training_v2";
-const APP_VER = "v15.4";
+const APP_VER = "v15.5";
 
 function blankState(){
   return {logs:{}, bw:[], done:{}, notesArr:[], ready:{}, sessions:{}, acts:[], extra:{}, prac:{}, off:[], ideas:[],
@@ -2294,6 +2296,32 @@ function newDraft(type){
   return {type, date:ymd(), min:la?la.min:ACTS[type].min, rpe:la?la.rpe:(ACTS[type].rpe||5), name:(type==="other"&&la&&la.name)||""};
 }
 function dow(dstr){ return new Date(dstr+"T12:00").toLocaleDateString("en-GB",{weekday:"short"}); }
+/* v15.5 (30 Nov 2026, his yes): sport in the calendar is offered as a log. week.json (Overblik) has each game by kind,
+   door to door, and since 30 Nov its play time ("play"; HUB.md). Yesterday's games, and today's once they are over, that
+   the log does not have yet show as one line: "Log it" opens the form filled in (kind, day, the play minutes, last
+   effort), so he only adds effort and feel; "Didn't happen" hides it on this phone. One offer per game: entries of a
+   kind that overlap on a day are one (the cphbeach booking inside the Transport entry, 2 Dec). */
+const KIND_ACT={beachvolley:"bvb", volleyball:"vb", squash:"squash", padel:"padel", tennis:"tennis", cycling:"gravel", running:"other"};
+var CALSKIP_KEY="mikkel_training_calskip";
+function calSkips(){ try{ const a=JSON.parse(localStorage.getItem(CALSKIP_KEY)); return Array.isArray(a)?a:[]; }catch(e){ return []; } }
+function calKey(c){ return c.date+"|"+c.kind+"|"+c.start; }
+function calLogged(c){ return (state.acts||[]).some(a=>a.date===c.date && a.type===c.type && (c.type!=="other" || /run|løb/i.test(a.name||""))); }
+function calSportOpen(){
+  if(!weekFile) return [];
+  const today=ymd(), yest=dateShift(1), now=nowMin(), skip=calSkips(), out=[];
+  weekFile.days.filter(d=>d.date===yest || d.date===today).forEach(d=>(d.sport||[]).forEach(p=>{
+    const type=KIND_ACT[p.kind]; if(!type) return;
+    const pl=p.play && HHMM_RE.test(p.play.start) && HHMM_RE.test(p.play.end) && p.play.start<p.play.end ? p.play : null;
+    const c={date:d.date, kind:p.kind, type, start:pl?pl.start:p.start, end:pl?pl.end:p.end, door:[toMin(p.start),toMin(p.end,1)],
+      min:pl ? toMin(pl.end,1)-toMin(pl.start) : null};
+    if(d.date===today && toMin(c.end,1)>now) return;                                     /* not over yet */
+    if(out.some(o=>o.date===c.date && o.kind===c.kind && o.door[0]<c.door[1] && c.door[0]<o.door[1])) return;   /* the same game twice */
+    if(!skip.includes(calKey(c)) && !calLogged(c)) out.push(c);
+  }));
+  return out;
+}
+function calLine(c){ return `${SPORT_NAME[c.kind] ? SPORT_NAME[c.kind][0].toUpperCase()+SPORT_NAME[c.kind].slice(1) : c.kind} ${c.date===ymd()?"today":"yesterday"} ${c.start}–${c.end}`; }
+function draftCourt(dr){ return !!dr && (!!(ACTS[dr.type]||{}).court || (dr.type==="other" && COURT_NAME.test(dr.name||""))); }
 function activityHtml(){
   const wk=actsThisWeek().slice().sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.ts-b.ts);
   const court=wk.filter(isCourt).reduce((s,a)=>s+a.min,0), other=wk.filter(a=>!isCourt(a)).reduce((s,a)=>s+a.min,0);
@@ -2310,6 +2338,8 @@ function activityHtml(){
       <div class="log one" style="margin-top:0"><span class="actsum" style="margin:0;text-align:left">${ls?`Last scan ${fmtDate(ls.ts)}: ${scanText(ls)}`:"No scan yet"}</span>
         <button class="logbtn" data-scansave>Save</button></div></div>`;
   }
+  if(!actOpen){ const cs=calSportOpen();
+    if(cs.length) h+=cs.map((c,i)=>`<div class="calsport"><span>${calLine(c)} · in the calendar</span><button class="btn sm" data-callog="${i}">Log it</button><button class="btn ghost sm" data-calskip="${i}">Didn't happen</button></div>`).join(""); }
   const offCur=offOn(ymd());
   if(offCur) h+=`<div class="offnow"><span>${offText(offCur)} · day ${dayDiff(offCur.from,ymd())+1}</span><button class="btn ghost sm" data-offback="${offCur.ts}">I'm back</button></div>`;
   if(offOpen){
@@ -2333,8 +2363,8 @@ function activityHtml(){
           <details class="how" data-effguide${effGuideOpen?" open":""}><summary>What counts as what?</summary>
             ${EFFORT_GUIDE.map(([v,l,d])=>`<p><b>${l} · ${v}</b> — ${d}</p>`).join("")}
             <p>Rate the whole session ~30 min after, not the hardest rally. Torn between two? Pick the lower — consistency beats precision. Typical: volleyball practice Solid, squash Solid–Hard, padel Light–Solid.</p></details></div>
-        ${FEEL.map(f=>`<div><p class="flbl">${f.n} (optional)</p><div class="rate"><span class="rends">${f.lo}</span><div class="opts">${[1,2,3,4,5].map(v=>`<button data-feel="${f.k}:${v}" class="${dr[f.k]===v?"on":""}">${v}</button>`).join("")}</div><span class="rends">${f.hi}</span></div></div>`).join("")}
-        <details class="how"><summary>What do 1 and 5 mean?</summary>${FEEL.map(f=>`<p><b>${f.n}.</b> ${f.guide}</p>`).join("")}<p>Rate it against yourself, not against the others on court. Beach volleyball is the one to rate every time; squash and padel when something stood out.</p></details>
+        ${FEEL.filter(f=>f.k!=="play" || draftCourt(dr)).map(f=>`<div><p class="flbl">${f.n} (optional)</p><div class="rate"><span class="rends">${f.lo}</span><div class="opts">${[1,2,3,4,5].map(v=>`<button data-feel="${f.k}:${v}" class="${dr[f.k]===v?"on":""}">${v}</button>`).join("")}</div><span class="rends">${f.hi}</span></div></div>`).join("")}
+        <details class="how"><summary>What do 1 and 5 mean?</summary>${FEEL.filter(f=>f.k!=="play" || draftCourt(dr)).map(f=>`<p><b>${f.n}.</b> ${f.guide}</p>`).join("")}<p>Rate it against yourself, not against the others on court. Beach volleyball is the one to rate every time; squash and padel when something stood out.</p></details>
         <input type="text" data-actnote placeholder="Anything of note (optional)" value="${escapeHtml(dr.note||"")}">
         <div class="log one" style="margin-top:0"><span class="stp">
           <button data-actmin="-15" aria-label="15 min less">−</button>
@@ -2386,6 +2416,12 @@ function bindActs(){
     state.off.splice(state.off.indexOf(o),1); save(); renderDayTabs(); rer();
   });
   q("[data-acttype]").forEach(b=>b.onclick=()=>{ actDraft=newDraft(b.dataset.acttype); rer(); });
+  q("[data-callog]").forEach(b=>b.onclick=()=>{ const c=calSportOpen()[+b.dataset.callog]; if(!c) return;
+    actDraft=newDraft(c.type); actDraft.date=c.date; if(c.min) actDraft.min=c.min; if(c.type==="other") actDraft.name="Run";
+    actOpen=true; offOpen=false; bodyOpen=false; actMsg=""; rer(); });
+  q("[data-calskip]").forEach(b=>b.onclick=()=>{ const c=calSportOpen()[+b.dataset.calskip]; if(!c) return;
+    try{ localStorage.setItem(CALSKIP_KEY, JSON.stringify(calSkips().concat(calKey(c)).slice(-30))); }catch(e){}
+    actMsg=""; rer(); });
   q("[data-actdate]").forEach(b=>b.onclick=()=>{ actDraft.date=b.dataset.actdate; rer(); });
   q("[data-acteff]").forEach(b=>b.onclick=()=>{ actDraft.rpe=parseInt(b.dataset.acteff,10); rer(); });
   q("[data-effguide]").forEach(d=>d.addEventListener("toggle",()=>{ effGuideOpen=d.open; }));
@@ -2398,7 +2434,7 @@ function bindActs(){
     const inp=elProgram.querySelector("[data-actmininput]"); const v=inp?parseInt(inp.value,10):dr.min;
     const a={ts:Date.now(), date:dr.date, type:dr.type, min:v>0?Math.min(600,v):dr.min, rpe:dr.rpe};
     if(dr.type==="other" && dr.name.trim()) a.name=dr.name.trim();
-    FEEL.forEach(f=>{ if(dr[f.k]) a[f.k]=dr[f.k]; });
+    FEEL.forEach(f=>{ if(dr[f.k] && (f.k!=="play" || draftCourt(dr))) a[f.k]=dr[f.k]; });
     { const n=elProgram.querySelector("[data-actnote]"), t=(n?n.value:dr.note||"").trim(); if(t) a.note=t.slice(0,300); }
     state.acts.push(a); state.acts.sort((x,y)=>x.date<y.date?-1:x.date>y.date?1:x.ts-y.ts); save();
     actOpen=false; actDraft=null;
