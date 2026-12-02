@@ -103,6 +103,9 @@
   .opts button{padding:8px 11px;border:0;background:var(--surface2);color:var(--txt2);
     border-radius:9px;font-size:13px;font-weight:600;cursor:pointer;}
   .opts button.on{background:var(--accent);color:var(--accent-ink);}
+  .actform textarea{width:100%;background:var(--surface2);border:1px solid var(--line);color:var(--txt);border-radius:10px;
+    padding:10px 12px;resize:none;min-height:44px;overflow:hidden;line-height:1.4;}
+  .actform textarea:focus{outline:none;border-color:var(--accent);}
   .actform .flbl{font-size:11.5px;color:var(--muted);margin:0 0 5px;}
   .actform input[type=text], .actform input[type=date]{width:100%;background:var(--surface2);border:1px solid var(--line);color:var(--txt);
     border-radius:10px;padding:9px 11px;}
@@ -113,6 +116,8 @@
   .actchip.off{color:var(--txt2);}
   .calsport{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px;font-size:12.5px;color:var(--txt2);}
   .calsport span{flex:1 1 190px;}
+  .scanask{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px;font-size:12.5px;color:var(--txt2);}
+  .scanask span{flex:1 1 190px;}
   .actchip .rt{color:var(--muted);font-variant-numeric:tabular-nums;}
   /* v15: 1–5 ratings (sport feel) and the body-scan form */
   .rate{display:flex;align-items:center;gap:6px;}
@@ -218,6 +223,9 @@
   .set.logged .sv2 b{font-weight:700;}
   .set .miss{color:var(--warn);font-size:12px;margin-left:6px;}
   .set button{background:none;border:0;color:var(--muted);font-size:15px;padding:6px 8px;cursor:pointer;line-height:1;}
+  .set .rampbtn{border:1px solid var(--accent);color:var(--accent);border-radius:8px;padding:5px 12px;font-size:12px;font-weight:700;margin-right:4px;}
+  .set .rampbtn.on{background:var(--ok);border-color:var(--ok);color:var(--accent-ink);}
+  .ex.turn{box-shadow:inset 3px 0 0 var(--accent);}
   .set .tick{width:24px;height:24px;padding:0;border-radius:50%;border:2px solid var(--raised);margin-right:4px;position:relative;}
   .set .tick.on{border-color:var(--ok);background:var(--ok);}
   .set .tick.on::after{content:"";position:absolute;left:6px;top:2px;width:5px;height:10px;border:solid var(--accent-ink);border-width:0 2px 2px 0;transform:rotate(45deg);}
@@ -554,7 +562,7 @@
   <button id="tab-more"><svg viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="18.5" cy="12" r="1.2"/></svg>More<span id="moreDot" class="hidden dot"></span></button>
 </nav>
 
-<footer>Training · 30 Nov 2026 · app v15.5</footer>
+<footer>Training · 2 Dec 2026 · app v15.6</footer>
 
 <script>
 "use strict";
@@ -645,14 +653,17 @@ const BOXJUMP = {id:"boxjump", n:"Box jump (step down)", rx:"3×3 · max intent"
    and the rear delts; the knee- and back-loaded lifts stay at RIR 2; (3) stretch: variants that load the muscle long
    (seated leg curl on B weeks, the cable curl with the arm behind the body, laterals with the cable behind, full stretch
    on rows and pulldowns). "drop:true" adds a drop set after the last work set (about 75% of the load, to failure). */
-const SEATEDCURL = {id:"seatedcurl", n:"Seated leg curl — per leg", rx:"3×8–10 / leg · RIR 1, last set to failure", type:"wr", st:2.5, start:{w:15,r:8},
-  seed:{from:"lyingcurl", p:1, what:"lying curl"}, r:true, cls:"legs", grp:"hams",
-  gate:{k:"rs",lvl:2,act:"Right leg to 2 sets at RIR 3, slow and controlled, nothing to failure."},
-  how:"The B-week variant of the lying curl (28 Nov 2026). Seated, the hip is bent, so the hamstring works at a longer length, and that is where it grows more: in the comparison study the seated curl built clearly more hamstring than the lying one in the same weeks. One leg at a time, right first: kg = the stack for one leg. Thigh pad snug, lean the torso slightly forward for more stretch, control the way up. For your right leg, the graft side, this is the most direct hamstring builder in the program.",
-  cue:"Lean forward a touch, pull the heel under, 3 s back up. Right first."};
+/* v15.6 (his call, 2 Dec: one leg at a time did not work on the seated machine, 12.5 kg ran to 27 reps): both legs, as
+   the heavy curl; the lying curl on A weeks stays one leg at a time, right first, so the right-side work keeps its place.
+   A new unit, so the one per-leg day moved to "seatedcurl-sl" (migrate, scBi) and the first target is a plain start. */
+const SEATEDCURL = {id:"seatedcurl", n:"Seated leg curl — both legs", rx:"3×8–10 · RIR 1, last set to failure", type:"wr", st:2.5, start:{w:35,r:8},
+  guess:"first time on both legs: a guess from 12.5 kg × 27 on one leg; set 1 tells", cls:"legs", grp:"hams",
+  gate:{k:"rs",lvl:2,act:"2 sets at RIR 3, slow and controlled, nothing to failure."},
+  how:"The B-week variant of the lying curl, both legs together and heavy (2 Dec 2026, your call; the lying curl on A weeks stays one leg at a time). Seated, the hip is bent, so the hamstring works at a longer length, and that is where it grows more. kg = the stack. First time: 35 kg is a guess from your 12.5 kg × 27 on one leg; if set 1 runs past 10, go up on set 2. Thigh pad snug, lean the torso slightly forward for more stretch, control the way up. If the right leg gives first, end the set there: the right side sets the reps.",
+  cue:"Lean forward a touch, pull the heels under, 3 s back up."};
 const INVROW = {id:"invrow", n:"Inverted row (rack bar)", rx:"3×8–12 · last set to failure", type:"reps", start:{r:10}, cls:"pull", rest:90,
   lv:{lbl:"Set-up", ask:"tap how you set it up", opts:[["knees","knees bent"],["straight","legs straight"],["feet","feet on a bench"]]},
-  how:"Your one upper lift on the posterior day (28 Nov 2026), done in the RDL rests at the same rack: set a bar (or the Smith bar) at hip height, hang under it with straight arms and a straight body, pull the chest to the bar, lower all the way to a full hang. It adds a pulling session to the week at zero extra minutes, and pulling is what the shoulder wants before an evening of volleyball. Progression is the set-up: 12 reps with knees bent, then legs straight at 8, then feet on a bench. On a B week, do the B-stance RDL with dumbbells so the rack bar stays free.",
+  how:"Your one upper lift on the posterior day (28 Nov 2026), done in the RDL rests at the same rack: set a bar (or the Smith bar) at hip height, hang under it with straight arms and a straight body, pull the chest to the bar, lower all the way to a full hang. It adds a pulling session to the week at zero extra minutes, and pulling is what the shoulder wants before an evening of volleyball. Progression is the set-up: 12 reps with knees bent, then legs straight at 8, then feet on a bench. When grip gives out before the back on the last set (your note, 2 Dec), use straps for that set: the back is the muscle to take to failure. On a B week, do the B-stance RDL with kettlebells or dumbbells so the rack bar stays free.",
   cue:"Body stiff as a plank, chest to the bar, all the way down every rep."};
 const BAYESCURL = {id:"bayes-curl", n:"Cable curl, arm behind the body — one arm", rx:"3×10–12 / side · last set to failure + drop set", type:"wr", st:2.5, start:{w:7.5,r:10}, r:true, cls:"pull", rest:45, drop:true,
   how:"Same low pulley and D-handle as the laterals and triceps: face away from the stack, step forward until the arm hangs slightly behind the body, curl without letting the elbow drift forward. The arm behind the body stretches the long head of the biceps under load, the position it grows best in. kg = the stack for one arm. Your second biceps exposure of the week, next to Wednesday's barbell curl.",
@@ -682,7 +693,7 @@ function horizBlocks(week){
        gate:{k:"rs",lvl:2,act:"Right leg to 2 sets at RIR 3, no eccentric emphasis."},
        how:"Right leg first, stack setting = per-leg load. The right hamstring is the structure with the longest injury history and it was getting one exposure a fortnight; this makes it two a week. Quick, machine-based, no soreness that reaches Monday. A small pillow or a bent hip on the pad puts the hamstring a little longer.",
        cue:"Hips pinned to the pad — the right hamstring does its own work."}
-      : Object.assign({}, SEATEDCURL, {rx:"3×8–10 / leg · RIR 1, last set to failure + drop set", drop:true})]},
+      : Object.assign({}, SEATEDCURL, {rx:"3×8–10 · RIR 1, last set to failure + drop set", drop:true})]},
     {label:"One incline bench · tri-set", main:true, superset:true, items:[
       {id:"csrow", n:"Chest-supported single-arm DB row", rx:"3×8–10 / side · RIR 1, last set to failure + drop set", type:"wr", st:2, start:{w:24,r:8}, r:true, cls:"pull", drop:true,
        how:"Chest down on the ~30° incline bench, row one DB, arms alternating with no rest between them (your find). At the bottom let the shoulder blade slide forward round the ribs: that full stretch is where the upper back grows. Then the press, then the Copenhagens, then back to the row: each muscle still gets 2–3 minutes, but the session does three exercises in the time of one. Last round: the row to failure, then the next DB down (the app suggests it) to failure again. kg = one DB.",
@@ -723,9 +734,9 @@ A:{days:[
         {n:"Full-body stretch flow", rx:"~6–8 min", type:"none", cue:"Flow, don't force.", how:FLOW},
         HANG, PULLUP_PRACTICE]},
       {label:"Power", items:[
-        {id:"speed-hipthrust", n:"Hip thrust — speed sets", rx:"3×5 · ~50% of top weight", type:"wr", st:2.5, start:{w:40,r:5}, cls:"legs", grp:"hips", pct:{of:"hipthrust",p:0.5},
+        {id:"speed-hipthrust", n:"Hip thrust — speed sets", rx:"3×5 · ~85% of your last top set, fast", type:"wr", st:2.5, start:{w:60,r:5}, cls:"legs", grp:"hips", pct:{of:"hipthrust",p:0.85},
          gate:{k:"lb",lvl:2,act:"Skip. Bracing hard at speed is the worst thing for an angry back."},
-         how:"Same setup as the heavy hip thrust at roughly half the load; every rep as explosive as you can, full rest between sets. The only power work in the program: intent, not fatigue. Three sets, done in six minutes. Why not the full weight (your 10 Nov question)? The heavy sets are Wednesday's lead. Here the same movement at half the load and full speed trains the fast end of the jump and leaves nothing behind for Thursday. If the bar is already loaded heavier, strip it: a slow rep is a strength rep in the wrong place.",
+         how:"Same setup as the heavy hip thrust at about 85% of your last top set (roughly two-thirds of your max); every rep as explosive as you can, full rest between sets. The only power work in the program: intent, not fatigue. Three sets, done in six minutes. Why not the full weight (your 10 Nov question)? The heavy sets are Wednesday's lead. Why not half (2 Dec, your note)? Half of a 6–10 rep set is ~35 kg, too little to push against in a short lift like the hip thrust; 60 kg moved fast. Bar speed decides: if a rep slows, take 5 kg off.",
          cue:"Intent is everything — if the bar slows, it's too heavy."}]},
       {label:"Primary + one upper lift · superset", main:true, superset:true, items:[
         {id:"slrdl", n:"Single-leg RDL — 1 DB, rack-supported", rx:"3×8 / leg · RIR 2–3", type:"wr", st:2, start:{w:20,r:8}, r:true, cls:"legs", grp:"hams", ramp:true,
@@ -827,15 +838,15 @@ B:{days:[
         {n:"Full-body stretch flow", rx:"~6–8 min", type:"none", cue:"Flow, don't force.", how:FLOW},
         HANG, PULLUP_PRACTICE]},
       {label:"Power", items:[
-        {id:"speed-hipthrust", n:"Hip thrust — speed sets", rx:"3×6 · ~50% of top weight", type:"wr", st:2.5, start:{w:40,r:6}, cls:"legs", grp:"hips", pct:{of:"hipthrust",p:0.5},
+        {id:"speed-hipthrust", n:"Hip thrust — speed sets", rx:"3×6 · ~85% of your last top set, fast", type:"wr", st:2.5, start:{w:60,r:6}, cls:"legs", grp:"hips", pct:{of:"hipthrust",p:0.85},
          gate:{k:"lb",lvl:2,act:"Skip while the back is loud."},
-         how:"Half your top weight, every rep driven as fast as possible, full rest. Six minutes of intent.",
+         how:"About 85% of your last top set (roughly two-thirds of your max), every rep driven as fast as possible, full rest. Six minutes of intent. If a rep slows, take 5 kg off.",
          cue:"If the bar slows, it's too heavy."}]},
       {label:"Primary + one upper lift · superset", main:true, superset:true, items:[
         {id:"bstance-rdl", n:"B-stance RDL", rx:"3×8 · RIR 2–3", type:"wr", st:2.5, start:{w:30,r:8}, seed:{from:"slrdl",p:1.5,what:"single-leg RDL (one DB)"}, r:true, cls:"legs", grp:"hams", ramp:true,
          gate:{k:"lb",lvl:2,act:"Skip — loaded hinge. Lying curls cover the hamstring today."},
-         how:"An RDL with the non-working foot half a step back on tiptoe, ~70% of the load on the front (right) leg. kg = both DBs (the rack bar is for the inverted rows). RIR 3 on purpose: the hamstring at length is the target, the back is along for the ride, and Thursday's deadlift is three days away.",
-         cue:"Hips back until the front hamstring pulls; squeeze the glute to stand."},
+         how:"Set-up: a kettlebell or dumbbell in each hand (kettlebells grip better, your note of 2 Dec); kg = both together. Right leg works first: left foot half a step back, toes level with the right heel, on the ball of the foot. The back foot is a kickstand for balance; 70–80% of the weight stays on the front leg. The rep: soft front knee, push the hips straight back, bells close to the front shin, back flat, down until the front hamstring pulls hard (about mid-shin), then drive the front heel down and squeeze the glute to stand. All reps on the right, then the left. Faults: the front knee bending more as you go down (that is a squat; keep the shin near vertical), pushing off the back foot, the hips twisting open. RIR 2–3 on purpose: the hamstring at length is the target, the back is along for the ride.",
+         cue:"Front shin stays vertical, hips back until the front hamstring pulls; squeeze the glute to stand."},
         INVROW]},
       {label:"Accessory", items:[
         SEATEDCURL]},
@@ -939,7 +950,8 @@ const RETIRED = {
   cablerow:{name:"Seated cable row (retired — the CS row covers rows)", type:"wr", cls:"pull"},
   "sumo-dl":{name:"Sumo deadlift (retired 21 Nov 2026, never logged; barbell on B weeks)", type:"wr", cls:"legs", grp:"hinge"},
   "trapbar-dl":{name:"Trap-bar deadlift (retired 22 Nov 2026; barbell both weeks)", type:"wr", cls:"legs", grp:"hinge"},
-  "walk-lunge":{name:"Walking lunge — plate overhead (off-plan)", type:"wr", cls:"legs"}
+  "walk-lunge":{name:"Walking lunge — plate overhead (off-plan)", type:"wr", cls:"legs"},
+  "seatedcurl-sl":{name:"Seated leg curl — one leg (retired 2 Dec 2026; both legs since)", type:"wr", cls:"legs", grp:"hams"}
 };
 Object.keys(RETIRED).forEach(k => { if(!EXMETA[k]) EXMETA[k] = RETIRED[k]; });
 
@@ -947,7 +959,7 @@ Object.keys(RETIRED).forEach(k => { if(!EXMETA[k]) EXMETA[k] = RETIRED[k]; });
    State
 ===================================================================== */
 const STORE_KEY = "mikkel_training_v2";
-const APP_VER = "v15.5";
+const APP_VER = "v15.6";
 
 function blankState(){
   return {logs:{}, bw:[], done:{}, notesArr:[], ready:{}, sessions:{}, acts:[], extra:{}, prac:{}, off:[], ideas:[],
@@ -976,6 +988,8 @@ const OHT_ONE_BEFORE = Date.parse("2026-09-28T00:00:00+02:00");
 /* 12 Oct 2026: walking lunges with a 20 kg plate overhead (squash gym) were logged as reverse lunge 20 × 16
    — his note. A different lift: move it, so the reverse-lunge advisor keeps reading his real 40 kg sets. */
 const WALKLUNGE_TS = 1791835029996;
+/* v15.6: the seated curl was per leg on 2 Dec 2026 only; from then on it is both legs. That day moves to its own id. */
+const SC_BI_FROM = Date.parse("2026-12-02T12:00:00+01:00");
 const WALLSIT_20KG = [Date.parse("2026-10-04T00:00:00+02:00"), Date.parse("2026-10-05T00:00:00+02:00")];
 function migrate(st){
   if(!st.meta.lcFixed && st.logs && st.logs.lyingcurl){
@@ -1015,6 +1029,15 @@ function migrate(st){
       st.logs["walk-lunge"]=(st.logs["walk-lunge"]||[]).concat(mv).sort((a,b)=>a.ts-b.ts);
     }
     st.meta.wlMoved = true;
+  }
+  if(!st.meta.scBi && st.logs){
+    const sc=st.logs.seatedcurl||[], mv=sc.filter(e=>e.ts<SC_BI_FROM);
+    if(mv.length){
+      st.logs.seatedcurl=sc.filter(e=>e.ts>=SC_BI_FROM);
+      if(!st.logs.seatedcurl.length) delete st.logs.seatedcurl;
+      st.logs["seatedcurl-sl"]=(st.logs["seatedcurl-sl"]||[]).concat(mv).sort((a,b)=>a.ts-b.ts);
+    }
+    st.meta.scBi = true;
   }
   return st;
 }
@@ -1339,7 +1362,7 @@ function target(it){
   if(!it.id || it.type==="none" || it.type==="w" || NO_ADVICE.includes(it.id)) return null;
   const le=lastEntry(it.id), rr=repRange(it.rx), st=it.st||2.5, down=x=>Math.floor(x/st+1e-9)*st;
   if(!le || le.r==null){
-    const sd=seedFor(it);
+    const sd=seedFor(it) || (it.guess && it.start && it.start.w>0 && !gateFor(it) ? {w:it.start.w, why:it.guess} : null);   /* v15.6: a stated first guess */
     return (sd && rr) ? {w:sd.w, r:rr.lo, chip:"ramp", txt:`★ start · ${sd.w} kg × ${rr.lo}`, why:sd.why} : null;
   }
   const rp=rampFor(it);
@@ -2301,6 +2324,7 @@ function dow(dstr){ return new Date(dstr+"T12:00").toLocaleDateString("en-GB",{w
    the log does not have yet show as one line: "Log it" opens the form filled in (kind, day, the play minutes, last
    effort), so he only adds effort and feel; "Didn't happen" hides it on this phone. One offer per game: entries of a
    kind that overlap on a day are one (the cphbeach booking inside the Transport entry, 2 Dec). */
+const NOTE_MAX=4000;   /* v15.6: a sport note is kept whole (it was cut at 300) */
 const KIND_ACT={beachvolley:"bvb", volleyball:"vb", squash:"squash", padel:"padel", tennis:"tennis", cycling:"gravel", running:"other"};
 var CALSKIP_KEY="mikkel_training_calskip";
 function calSkips(){ try{ const a=JSON.parse(localStorage.getItem(CALSKIP_KEY)); return Array.isArray(a)?a:[]; }catch(e){ return []; } }
@@ -2328,16 +2352,19 @@ function activityHtml(){
   const sum = wk.length ? `${wk.length} this week · court ${fmtMin(court)}${other?` · other ${fmtMin(other)}`:""}` : "nothing logged this week";
   let h=`<div class="acts"><div class="acthead"><span class="rlbl">Sport</span>
       <span class="actsum">${sum}</span>
-      <button class="btn ghost sm" data-bodyopen>${bodyOpen?"Close":"Body"}</button>
+      <button class="btn ghost sm" data-bodyopen>${bodyOpen?"Close":"Body scan"}</button>
       <button class="btn ghost sm" data-offopen>${offOpen?"Close":"Ill / away"}</button>
       <button class="btn ghost sm" data-actopen>${actOpen?"Close":"+ Log"}</button></div>`;
   if(bodyOpen){
     const ls=lastScan(), lb=(state.bw||[]).length?state.bw[state.bw.length-1]:null;
     h+=`<div class="actform"><div class="scan">${SCAN_FIELDS.map(([k,l,u])=>`<label>${l}<input type="text" inputmode="decimal" autocomplete="off" data-scan="${k}" placeholder="${u}" value="${k==="kg"?(ls?ls.kg:lb?lb.kg:""):(ls&&ls[k]!=null?ls[k]:"")}"></label>`).join("")}</div>
-      <p class="scanhint">From the PureGym scan: Kropsvægt, Fedtprocent, Muskelmasse, Kropsvand. Prefilled with your last scan: change what moved. Scan before training, same time of day, every 1–2 weeks; one scan is noise, the trend over four is the signal.</p>
+      <p class="scanhint">From the PureGym scan: Kropsvægt, Fedtprocent, Muskelmasse, Kropsvand. Prefilled with your last scan: change what moved. Comma or dot both work. Scan before training; one scan is noise, the 7-day weight average and four scans against the four before are the signal.</p>
       <div class="log one" style="margin-top:0"><span class="actsum" style="margin:0;text-align:left">${ls?`Last scan ${fmtDate(ls.ts)}: ${scanText(ls)}`:"No scan yet"}</span>
         <button class="logbtn" data-scansave>Save</button></div></div>`;
   }
+  /* v15.6 (his note, 2 Dec: he could not find where to log the scan): on a gym day with no scan yet, one line asks */
+  if(!bodyOpen && !actOpen && !offOpen && state.sessions && state.sessions[ymd()] && !(state.bw||[]).some(b=>ymd(new Date(b.ts))===ymd()))
+    h+=`<div class="scanask"><span>No body scan today</span><button class="btn sm" data-bodyopen>Log scan</button></div>`;
   if(!actOpen){ const cs=calSportOpen();
     if(cs.length) h+=cs.map((c,i)=>`<div class="calsport"><span>${calLine(c)} · in the calendar</span><button class="btn sm" data-callog="${i}">Log it</button><button class="btn ghost sm" data-calskip="${i}">Didn't happen</button></div>`).join(""); }
   const offCur=offOn(ymd());
@@ -2365,7 +2392,7 @@ function activityHtml(){
             <p>Rate the whole session ~30 min after, not the hardest rally. Torn between two? Pick the lower — consistency beats precision. Typical: volleyball practice Solid, squash Solid–Hard, padel Light–Solid.</p></details></div>
         ${FEEL.filter(f=>f.k!=="play" || draftCourt(dr)).map(f=>`<div><p class="flbl">${f.n} (optional)</p><div class="rate"><span class="rends">${f.lo}</span><div class="opts">${[1,2,3,4,5].map(v=>`<button data-feel="${f.k}:${v}" class="${dr[f.k]===v?"on":""}">${v}</button>`).join("")}</div><span class="rends">${f.hi}</span></div></div>`).join("")}
         <details class="how"><summary>What do 1 and 5 mean?</summary>${FEEL.filter(f=>f.k!=="play" || draftCourt(dr)).map(f=>`<p><b>${f.n}.</b> ${f.guide}</p>`).join("")}<p>Rate it against yourself, not against the others on court. Beach volleyball is the one to rate every time; squash and padel when something stood out.</p></details>
-        <input type="text" data-actnote placeholder="Anything of note (optional)" value="${escapeHtml(dr.note||"")}">
+        <textarea data-actnote data-note="act" rows="2" placeholder="Anything of note (optional)">${escapeHtml(dr.note||"")}</textarea>
         <div class="log one" style="margin-top:0"><span class="stp">
           <button data-actmin="-15" aria-label="15 min less">−</button>
           <span class="sv"><input type="number" inputmode="numeric" step="15" value="${dr.min}" data-actmininput aria-label="minutes"><span class="u">MIN</span></span>
@@ -2392,7 +2419,9 @@ function bindActs(){
   });
   q("[data-feel]").forEach(b=>b.onclick=()=>{ const [k,v]=b.dataset.feel.split(":"); actDraft[k]= actDraft[k]===+v ? null : +v;
     const n=elProgram.querySelector("[data-actnote]"); if(n) actDraft.note=n.value; rer(); });
-  q("[data-actnote]").forEach(i=>i.oninput=()=>{ actDraft.note=i.value; });
+  /* v15.6: the note is a box that grows (his 30 Nov beach note stopped at 300 characters); a sync waits while he types */
+  q("[data-actnote]").forEach(i=>{ growNote(i); i.oninput=()=>{ actDraft.note=i.value; growNote(i); };
+    i.onblur=()=>{ if(renderLater) setTimeout(()=>{ if(renderLater && !noteFocused()){ renderLater=false; renderDay(); } }, 350); }; });
   q("[data-offkind]").forEach(b=>b.onclick=()=>{ offDraft.kind=b.dataset.offkind; rer(); });
   q("[data-offfrom]").forEach(i=>i.onchange=()=>{ if(i.value) offDraft.from=i.value; });
   q("[data-offto]").forEach(i=>i.onchange=()=>{ offDraft.to=i.value||""; });
@@ -2435,7 +2464,7 @@ function bindActs(){
     const a={ts:Date.now(), date:dr.date, type:dr.type, min:v>0?Math.min(600,v):dr.min, rpe:dr.rpe};
     if(dr.type==="other" && dr.name.trim()) a.name=dr.name.trim();
     FEEL.forEach(f=>{ if(dr[f.k] && (f.k!=="play" || draftCourt(dr))) a[f.k]=dr[f.k]; });
-    { const n=elProgram.querySelector("[data-actnote]"), t=(n?n.value:dr.note||"").trim(); if(t) a.note=t.slice(0,300); }
+    { const n=elProgram.querySelector("[data-actnote]"), t=(n?n.value:dr.note||"").trim(); if(t) a.note=t.slice(0,NOTE_MAX); }
     state.acts.push(a); state.acts.sort((x,y)=>x.date<y.date?-1:x.date>y.date?1:x.ts-y.ts); save();
     actOpen=false; actDraft=null;
     actMsg = `Logged: ${escapeHtml(actName(a))}, ${fmtMin(a.min)}.` + (isCourt(a)&&a.date===ymd() ? " Rate readiness too — court days are the readings the log has been missing." : "");
@@ -2524,6 +2553,16 @@ function fmtSet(it, x){
   return `${x.w} kg × ${x.r}`;
 }
 let lvPick={};
+/* v15.6 (his note, 2 Dec): in a superset the next set is the partner's, not round two of the same lift. The turn is the
+   first item, in block order, with the fewest sets logged today among those that still have work sets to do; an item
+   that is gated to "skip" or has nothing to log is left out. null outside a superset or when the round is done. */
+function ssTurn(blk){
+  if(!blk || !blk.superset || !blk.items) return null;
+  const c=blk.items.filter(it=>it.id && it.type!=="none" && !(gateFor(it) && /^skip/i.test(gateFor(it).act||"")))
+    .map(it=>({id:it.id, n:setsIn(todayEntry(it.id)).length, need:workSets(it)})).filter(x=>x.n<x.need);
+  if(c.length<1) return null;
+  const lo=Math.min(...c.map(x=>x.n)); return c.find(x=>x.n===lo).id;
+}
 function exerciseHtml(d,blk,bi,it,ii,from){
   const key=exKey(d,bi,ii);
   const doneOn=state.done[key]===ymd();
@@ -2543,7 +2582,7 @@ function exerciseHtml(d,blk,bi,it,ii,from){
 
   if(it.pct){
     const le=lastEntry(it.pct.of), rr=x=>Math.round(le.w*x/2.5)*2.5;
-    if(le && le.w) inner+=`<p class="cue">≈ <b>${rr(it.pct.p)} kg</b> for the speed sets (half your last ${le.w} kg top set)</p>`;
+    if(le && le.w) inner+=`<p class="cue">≈ <b>${rr(it.pct.p)} kg</b> for the speed sets (${Math.round(it.pct.p*100)}% of your last ${le.w} kg top set; 5 kg off if a rep slows)</p>`;
   }
   if(logged){
     const arr=state.logs[it.id]||[], prevE=te ? (arr.length>1 ? arr[arr.length-2] : null) : (arr.length ? arr[arr.length-1] : null);
@@ -2559,10 +2598,13 @@ function exerciseHtml(d,blk,bi,it,ii,from){
     let dropTxt=" → failure";
     if(dropOn && done.length===n && done.length){ const l=done[n-1], dl=dropLoad(it, l.w||0);
       if(dl.rp){ nx={w:l.w, r:Math.max(1, Math.round(l.r/2))}; dropTxt=" after 15 s rest → failure"; } else nx={w:dl.w, r:l.r}; }
-    let sh="";
+    let sh="", rampNext=false;
+    const turn=ssTurn(blk), myTurn=!turn || turn===it.id;
     if(it.ramp && p0.w>0 && !g){
       const st=it.st||2.5, rw=Math.max(st, Math.round(p0.w*0.6/st)*st), on=state.done[key+"|ramp"]===ymd();
-      sh+=`<div class="set ${on?"logged":"later"}"><span class="sn">Ramp</span><span class="sv2">≈ ${rw} kg × 5</span><button class="tick ${on?"on":""}" data-ramp="${key}" aria-label="ramp set done"></button></div>`;
+      rampNext=!on && !done.length && myTurn;
+      /* v15.6 (his note, 2 Dec: "I can't log the ramp set"): a labelled button, not a faint circle */
+      sh+=`<div class="set ${on?"logged":rampNext?"next":"later"}"><span class="sn">Ramp</span><span class="sv2">≈ ${rw} kg × 5</span><button class="rampbtn ${on?"on":""}" data-ramp="${key}" aria-label="ramp set done">${on?"✓ Done":"Done"}</button></div>`;
     }
     for(let i=0;i<Math.max(nd, done.length);i++){
       const lbl = dropOn && i===n ? "Drop" : `Set ${i+1}`, eff=i<n ? setEffort(it, i, n, g) : "";
@@ -2572,7 +2614,7 @@ function exerciseHtml(d,blk,bi,it,ii,from){
       } else { /* a drop row not reached yet previews its own load, not the work sets' */
         const dl = lbl==="Drop" && i>done.length ? dropLoad(it, nx.w||0) : null;
         const sv = dl ? (dl.rp ? `${fmtSet(it,nx)} after 15 s rest → failure` : `≈ ${dl.w} kg → failure`) : fmtSet(it,nx)+(lbl==="Drop"?dropTxt:"");
-        sh+=`<div class="set ${i===done.length?"next":"later"}"><span class="sn">${lbl}</span><span class="sv2">${sv}</span>${eff?`<span class="eff">${eff}</span>`:""}</div>`; }
+        sh+=`<div class="set ${i===done.length && myTurn && !rampNext?"next":"later"}"><span class="sn">${lbl}</span><span class="sv2">${sv}</span>${eff?`<span class="eff">${eff}</span>`:""}</div>`; }
     }
     inner+=`<div class="sets">${sh}</div>`;
     inner+=`<div class="log ${showW&&showR?"":"one"}" data-ex="${it.id}">`;
@@ -2595,7 +2637,8 @@ function exerciseHtml(d,blk,bi,it,ii,from){
     inner+=`<details class="how"><summary>Cues &amp; demo</summary>${it.cue?`<p><b>Focus:</b> ${it.cue}</p>`:""}${it.how?`<p>${it.how}</p>`:""}`+
       `<a href="https://www.youtube.com/results?search_query=${encodeURIComponent(it.n+" form")}" target="_blank" rel="noopener">Watch a demo ↗</a></details>`;
   }
-  return `<div class="ex ${blk.main?"main":""} ${doneOn?"done":""} ${g&&!doneOn?"gated":""}"${it.id?` data-card="${it.id}"`:""}>${inner}</div>`;
+  const turnCls = blk.superset && it.id && ssTurn(blk)===it.id && blk.items.some(x=>x.id && todayEntry(x.id)) ? "turn" : "";
+  return `<div class="ex ${blk.main?"main":""} ${doneOn?"done":""} ${g&&!doneOn?"gated":""} ${turnCls}"${it.id?` data-card="${it.id}"`:""}>${inner}</div>`;
 }
 
 function prBadge(it){
@@ -2670,6 +2713,9 @@ function logSet(id, set, key, rest, n){
   renderDayTabs(); renderDay(); renderStrip();
   if(isPr && navigator.vibrate) navigator.vibrate([60,40,60]);
   if(isPr){ const card=document.querySelector(`.ex[data-card="${id}"]`); if(card) card.classList.add("pr-flash"); }
+  /* v15.6: in a superset, bring the partner whose turn it is into view */
+  const tn=ctx && ctx.blk && ctx.blk.superset ? ssTurn(ctx.blk) : null;
+  if(tn && tn!==id){ const pc=document.querySelector(`.ex[data-card="${tn}"]`); if(pc && pc.scrollIntoView) try{ pc.scrollIntoView({block:"nearest", behavior:"smooth"}); }catch(e){} }
 }
 function onSetDel(b){
   const [id,i]=b.dataset.setdel.split("|"), te=todayEntry(id); if(!te || !te.sets) return;
@@ -2809,12 +2855,21 @@ function startTimer(sec, label){
   };
   tick(); timerId=setInterval(tick,250);
 }
+/* v15.6 (his note, 2 Dec: music stopped while the app was open). The beep opened a new Web Audio context at every timer
+   end and never closed one, and iOS hands an open context the phone's audio, so Spotify paused and stayed paused. Now the
+   page asks for the "ambient" audio session first (mixes with music; follows the silent switch; Safari 16.4+), and each
+   beep closes its context when it has played. His answer the same day: the music already stopped when he opened the app
+   (a context left open by an earlier beep comes back with the page), so the page asks for "ambient" at load too. */
+try{ if(typeof navigator!=="undefined" && navigator.audioSession) navigator.audioSession.type="ambient"; }catch(e){}
 function beep(){
-  try{ const ac=new (window.AudioContext||window.webkitAudioContext)();
-    const o=ac.createOscillator(), g=ac.createGain();
+  try{
+    if(typeof navigator!=="undefined" && navigator.audioSession) try{ navigator.audioSession.type="ambient"; }catch(e){}
+    const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return;
+    const ac=new AC(), o=ac.createOscillator(), g=ac.createGain(), t=ac.currentTime;
     o.connect(g); g.connect(ac.destination); o.frequency.value=880; o.type="sine";
-    g.gain.setValueAtTime(0.25,ac.currentTime); o.start();
-    g.gain.exponentialRampToValueAtTime(0.0001,ac.currentTime+0.4); o.stop(ac.currentTime+0.4);
+    g.gain.setValueAtTime(0.25,t); o.start(t);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+0.4); o.stop(t+0.4);
+    o.onended=()=>{ try{ ac.close(); }catch(e){} };
   }catch(e){}
 }
 
@@ -2842,7 +2897,7 @@ function renderStats(){
 }
 /* Key lifts: one per pattern (the lift of the family he did most recently), best set in the last six weeks against the
    best set three months before, and every session of the last six months on a time axis, so a gap shows as a gap. */
-const KEY_SHORT={hipthrust:"Hip thrust", deadlift:"Deadlift", rfess:"Bulgarian", revlunge:"Reverse lunge", lyingcurl:"Lying curl, per leg", seatedcurl:"Seated curl, per leg",
+const KEY_SHORT={hipthrust:"Hip thrust", deadlift:"Deadlift", rfess:"Bulgarian", revlunge:"Reverse lunge", lyingcurl:"Lying curl, per leg", seatedcurl:"Seated curl, both legs",
   pullup:"Pull-up", csrow:"CS DB row", ohp:"Barbell OHP", "incline-press":"Incline DB", "chest-press":"Flat DB"};
 const KEY_LIFTS=[["Hips","hipthrust"],["Hinge","deadlift"],["Split squat","rfess","revlunge"],["Hamstring curl","lyingcurl","seatedcurl"],
   ["Vertical pull","pullup"],["Row","csrow"],["Overhead press","ohp"],["Bench press","incline-press","chest-press"]];
@@ -3454,7 +3509,7 @@ function merge3(lm, rm, bm, resolve){
   });
   return out;
 }
-const META_MAX=["lastBackup","lastCheckin","lastDeload"], META_FLAG=["lcFixed","calfSl","ohtOne","wsKg","wlMoved"];
+const META_MAX=["lastBackup","lastCheckin","lastDeload"], META_FLAG=["lcFixed","calfSl","ohtOne","wsKg","wlMoved","scBi"];
 function mergeState(L, R, B){
   if(!R || typeof R!=="object") return L;
   const prep=x=>x?normalize(JSON.parse(JSON.stringify(x))):null;
