@@ -120,11 +120,13 @@
   .scanask span{flex:1 1 190px;}
   .actchip .rt{color:var(--muted);font-variant-numeric:tabular-nums;}
   /* v15: 1–5 ratings (sport feel) and the body-scan form */
-  .rate{display:flex;align-items:center;gap:6px;}
-  .rate .rends{font-size:11px;color:var(--muted);white-space:nowrap;width:48px;}
-  .rate .rends:last-child{text-align:right;}
-  .rate .opts{flex:1;flex-wrap:nowrap;}
-  .rate .opts button{flex:1;padding:8px 0;font-variant-numeric:tabular-nums;}
+  /* v15.7: nine steps (1 to 5 in halves), so the ends sit under the row and the buttons get the full width */
+  .rate{display:block;}
+  .rate .opts{flex-wrap:nowrap;gap:4px;}
+  .rate .opts button{flex:1;min-width:0;padding:8px 0;font-variant-numeric:tabular-nums;}
+  .rate .opts button.h{font-size:12px;font-weight:500;}
+  .rate .rends{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:3px;}
+  .eta{font-size:12.5px;color:var(--txt2);margin:6px 0 0;font-variant-numeric:tabular-nums;}
   .scan{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
   .scan label{display:block;font-size:11.5px;color:var(--muted);}
   .scan input{width:100%;margin-top:4px;background:var(--surface2);border:1px solid var(--line);color:var(--txt);
@@ -562,7 +564,7 @@
   <button id="tab-more"><svg viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="18.5" cy="12" r="1.2"/></svg>More<span id="moreDot" class="hidden dot"></span></button>
 </nav>
 
-<footer>Training · 2 Dec 2026 · app v15.6</footer>
+<footer>Training · 4 Dec 2026 · app v15.7</footer>
 
 <script>
 "use strict";
@@ -762,7 +764,7 @@ A:{days:[
     ]},
 
   { id:"upper-vert", day:"Upper · vertical", focus:"Hip thrust lead · vertical pull + press", sport:"Best: Wed morning. Hip thrusts are concentric, so a game tonight costs nothing · missed: Thu, Fri or the weekend",
-    note:"Hip thrust with box jumps opens (the jump lift), then pull-ups with back extensions in their rests, the barbell pair and the pulldown. The last exercise for each muscle ends in a drop set: press, curl, pulldown. ~40 min.",
+    note:"Hip thrust with box jumps opens (the jump lift), then pull-ups with back extensions in their rests, the barbell pair and the pulldown. The last exercise for each muscle ends in a drop set: press, curl, pulldown. ~50 min by the timers, ~15 of it the hip-thrust block; the line under the progress bar says when you will be done.",
     blocks:[
       {label:"Warm-up", items:[
         HANG,
@@ -959,7 +961,7 @@ Object.keys(RETIRED).forEach(k => { if(!EXMETA[k]) EXMETA[k] = RETIRED[k]; });
    State
 ===================================================================== */
 const STORE_KEY = "mikkel_training_v2";
-const APP_VER = "v15.6";
+const APP_VER = "v15.7";
 
 function blankState(){
   return {logs:{}, bw:[], done:{}, notesArr:[], ready:{}, sessions:{}, acts:[], extra:{}, prac:{}, off:[], ideas:[],
@@ -990,6 +992,11 @@ const OHT_ONE_BEFORE = Date.parse("2026-09-28T00:00:00+02:00");
 const WALKLUNGE_TS = 1791835029996;
 /* v15.6: the seated curl was per leg on 2 Dec 2026 only; from then on it is both legs. That day moves to its own id. */
 const SC_BI_FROM = Date.parse("2026-12-02T12:00:00+01:00");
+/* v15.7: two beach entries rated in halves in the note before the app had halves (his notes of 2 and 3 Dec 2026):
+   "Legs were 2.5 and playing was 3.5" and "Legs were 2.5". The taps were 3/3 and 2/3; the note is what he meant. */
+const HALF_FIX = {1796228666183:{legs:2.5, play:3.5}, 1796321883796:{legs:2.5}};
+/* v15.7: the app ideas of 2 Dec built in v15.6 and v15.7 are ticked (he asked not to have to see them again, 29 Nov) */
+const IDEAS_DONE_V157 = [[Date.parse("2026-12-02T00:00:00+01:00"), Date.parse("2026-12-02T23:59:59+01:00")]];
 const WALLSIT_20KG = [Date.parse("2026-10-04T00:00:00+02:00"), Date.parse("2026-10-05T00:00:00+02:00")];
 function migrate(st){
   if(!st.meta.lcFixed && st.logs && st.logs.lyingcurl){
@@ -1038,6 +1045,14 @@ function migrate(st){
       st.logs["seatedcurl-sl"]=(st.logs["seatedcurl-sl"]||[]).concat(mv).sort((a,b)=>a.ts-b.ts);
     }
     st.meta.scBi = true;
+  }
+  if(!st.meta.halfFix){
+    (st.acts||[]).forEach(a=>{ const f=HALF_FIX[a.ts]; if(f) Object.assign(a, f); });
+    st.meta.halfFix = true;
+  }
+  if(!st.meta.ideas157){
+    (st.ideas||[]).forEach(i=>{ if(!i.done && IDEAS_DONE_V157.some(([a,b])=>i.ts>=a && i.ts<=b)) i.done="2026-12-04"; });
+    st.meta.ideas157 = true;
   }
   return st;
 }
@@ -1691,10 +1706,13 @@ function deloadNote(blk,it){
   return `<span class="chip amber">deload: 2 sets</span>`;
 }
 /* ---------- intelligence: stalls & balance ---------- */
+/* v15.7: tib raises are prehab in the deadlift rests (2×15–20, bodyweight): 16 after a 20 is the range, not a stall
+   (the 4 Dec check-in called it one). Like the face-pull and the hang, nothing to chase. */
+const NO_STALL=["tib"];
 function stalledLifts(){
   const out=[];
   Object.keys(state.logs).forEach(id=>{
-    const arr=state.logs[id]||[]; if(arr.length<4 || RETIRED[id] || NOT_WORK.includes(id)) return;
+    const arr=state.logs[id]||[]; if(arr.length<4 || RETIRED[id] || NOT_WORK.includes(id) || NO_STALL.includes(id)) return;
     /* a dip right after its structure was flagged is the injury talking, not the programme */
     const c=catalogItem(id), g=c&&c.it.gate, fd=g&&lastFlagDate(g.k,g.lvl);
     if(fd && daysSince(fd)<=RAMP_FLAG_DAYS) return;
@@ -2250,6 +2268,7 @@ function renderDay(){
       <p class="focus">${d.focus}</p>
       <div class="dtitle"><h2>${d.day}</h2><span class="progress">${doneN}/${total} done${extraN?` · +${extraN}`:""}</span></div>
       <div class="pbar"><i style="width:${pct}%"></i></div>
+      <p class="eta" id="etaLine"${etaText(d)?"":" hidden"}>${etaText(d)}</p>
       <p class="dmeta">${d.sport}</p>
       ${d.note?`<p class="note">${d.note}</p>`:""}
       ${EFFORT_HOWTO}
@@ -2307,6 +2326,9 @@ let actOpen=false, actDraft=null, actMsg="", effGuideOpen=false, offOpen=false, 
 const FEEL=[
   {k:"legs", n:"Legs", lo:"dead", hi:"springy", guide:"1: heavy and flat, late to the ball, no jump in them. 3: normal for you. 5: springy and quick, first step sharp, the best jump in weeks."},
   {k:"play", n:"Played", lo:"poor", hi:"great", guide:"1: well under your level, errors and timing off. 3: your normal level. 5: one of your best sessions, things worked that usually don't."}];
+/* v15.7 (his idea, 2 Dec: he rates in halves, "legs 2.5, playing 3.5"): 1 to 5 in steps of a half */
+const FEEL_STEPS=[1,1.5,2,2.5,3,3.5,4,4.5,5];
+const feelLbl=v=>v%1 ? Math.floor(v)+"½" : String(v);
 /* v15: the PureGym Bodytracker scan. Three numbers carry it (weight, fat %, muscle mass); body water is an optional
    quality check: the scale reads impedance, and a hydration swing moves the fat % by itself. BMI, fat mass, fat-free
    mass, waist-hip ratio and resting metabolism are computed by the scale from these (or from formulas), so they are
@@ -2379,7 +2401,7 @@ function activityHtml(){
       ${past.length?`<div class="actlist">${past.map(o=>`<span class="actchip off">${offText(o)}<button data-offdel="${o.ts}" aria-label="delete ${offText(o)}">×</button></span>`).join("")}</div>`:""}</div>`;
   }
   const recent=(state.acts||[]).filter(a=>a.date>=dateShift(6)).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.ts-b.ts);
-  if(recent.length) h+=`<div class="actlist">${recent.map(a=>`<span class="actchip ${isCourt(a)?"court":""}">${dow(a.date)} · ${escapeHtml(actName(a))} · ${fmtMin(a.min)}${a.legs||a.play?`<span class="rt">${a.legs?` · legs ${a.legs}`:""}${a.play?` · played ${a.play}`:""}</span>`:""}<button data-actdel="${a.ts}" aria-label="delete ${escapeHtml(actName(a))}">×</button></span>`).join("")}</div>`;
+  if(recent.length) h+=`<div class="actlist">${recent.map(a=>`<span class="actchip ${isCourt(a)?"court":""}">${dow(a.date)} · ${escapeHtml(actName(a))} · ${fmtMin(a.min)}${a.legs||a.play?`<span class="rt">${a.legs?` · legs ${feelLbl(a.legs)}`:""}${a.play?` · played ${feelLbl(a.play)}`:""}</span>`:""}<button data-actdel="${a.ts}" aria-label="delete ${escapeHtml(actName(a))}">×</button></span>`).join("")}</div>`;
   if(actOpen){
     const dr=actDraft;
     h+=`<div class="actform"><div class="opts">${Object.keys(ACTS).map(k=>`<button data-acttype="${k}" class="${dr&&dr.type===k?"on":""}">${ACTS[k].n}</button>`).join("")}</div>`;
@@ -2390,8 +2412,8 @@ function activityHtml(){
           <details class="how" data-effguide${effGuideOpen?" open":""}><summary>What counts as what?</summary>
             ${EFFORT_GUIDE.map(([v,l,d])=>`<p><b>${l} · ${v}</b> — ${d}</p>`).join("")}
             <p>Rate the whole session ~30 min after, not the hardest rally. Torn between two? Pick the lower — consistency beats precision. Typical: volleyball practice Solid, squash Solid–Hard, padel Light–Solid.</p></details></div>
-        ${FEEL.filter(f=>f.k!=="play" || draftCourt(dr)).map(f=>`<div><p class="flbl">${f.n} (optional)</p><div class="rate"><span class="rends">${f.lo}</span><div class="opts">${[1,2,3,4,5].map(v=>`<button data-feel="${f.k}:${v}" class="${dr[f.k]===v?"on":""}">${v}</button>`).join("")}</div><span class="rends">${f.hi}</span></div></div>`).join("")}
-        <details class="how"><summary>What do 1 and 5 mean?</summary>${FEEL.filter(f=>f.k!=="play" || draftCourt(dr)).map(f=>`<p><b>${f.n}.</b> ${f.guide}</p>`).join("")}<p>Rate it against yourself, not against the others on court. Beach volleyball is the one to rate every time; squash and padel when something stood out.</p></details>
+        ${FEEL.filter(f=>f.k!=="play" || draftCourt(dr)).map(f=>`<div><p class="flbl">${f.n} (optional)</p><div class="rate"><div class="opts">${FEEL_STEPS.map(v=>`<button data-feel="${f.k}:${v}" class="${[dr[f.k]===v?"on":"", v%1?"h":""].filter(Boolean).join(" ")}" aria-label="${f.n} ${v}">${feelLbl(v)}</button>`).join("")}</div><div class="rends"><span>${f.lo}</span><span>${f.hi}</span></div></div></div>`).join("")}
+        <details class="how"><summary>What do 1 and 5 mean?</summary>${FEEL.filter(f=>f.k!=="play" || draftCourt(dr)).map(f=>`<p><b>${f.n}.</b> ${f.guide}</p>`).join("")}<p>Halves are there for the days in between (2½: a bit under normal). Rate it against yourself, not against the others on court. Beach volleyball is the one to rate every time; squash and padel when something stood out.</p></details>
         <textarea data-actnote data-note="act" rows="2" placeholder="Anything of note (optional)">${escapeHtml(dr.note||"")}</textarea>
         <div class="log one" style="margin-top:0"><span class="stp">
           <button data-actmin="-15" aria-label="15 min less">−</button>
@@ -2854,6 +2876,7 @@ function startTimer(sec, label){
       if(navigator.vibrate) navigator.vibrate(200); }
   };
   tick(); timerId=setInterval(tick,250);
+  try{ refreshEta(); ensureEtaTick(); }catch(e){}
 }
 /* v15.6 (his note, 2 Dec: music stopped while the app was open). The beep opened a new Web Audio context at every timer
    end and never closed one, and iOS hands an open context the phone's audio, so Spotify paused and stayed paused. Now the
@@ -3138,6 +3161,53 @@ document.getElementById("bwSave").onclick=()=>{
    item's set. (First version left the lift's own set out and read 29 Nov as "a minute over the timers"; he had kept to
    them, his correction the same evening.) */
 const SET_SEC=40;
+/* v15.7 (his idea, 2 Dec, "not urgent"): when the session will end, updated as he logs. Shown once the session has
+   started. What is left above the line: each set not yet logged costs the set and the rest after it (restFor, so a
+   superset round counts each partner's set and the pair's rest once), the drop set where there is one, a ramp set not
+   yet done ~1:40, a minute to set up each exercise not yet started, and what is left of a running rest timer. The last
+   set of the session has no rest after it. Below the line is shown apart, as minutes on top. Gated "skip" items and
+   ticked cards count nothing. Refreshed on every render, when a timer starts, and every 30 s. */
+const SETUP_SEC=60;
+function sessionLeft(d, opt){
+  let s=0, lastRest=0;
+  d.blocks.forEach((blk,bi)=>{ if(!!blk.opt!==opt) return;
+    const L=blk.items.map((it,ii)=>{
+      if(!it.id || it.type==="none") return null;
+      const key=exKey(d,bi,ii); if(state.done[key]===ymd()) return null;
+      const g=gateFor(it); if(g && /^skip/i.test(g.act||"")) return null;
+      const have=setsIn(todayEntry(it.id)).length, n=workSets(it), drop=dropFor(it,g)?1:0;
+      const work=Math.max(0,n-have), dropLeft=Math.max(0,Math.min(drop,n+drop-have));
+      if(!work && !dropLeft) return null;
+      let x=work*SET_SEC + dropLeft*(SET_SEC+15);                 /* a drop set follows its last set after ~15 s */
+      if(!have){ x+=SETUP_SEC; if(it.ramp && !g && state.done[key+"|ramp"]!==ymd()) x+=SET_SEC+60; }
+      return {x, work, rest:restFor(it,blk,ii), last:ii===blk.items.length-1};
+    }).filter(Boolean);
+    if(!L.length) return;
+    if(blk.superset){
+      /* a round is every partner's set plus the pair's rest (the last item's), so the partner with most sets left sets the rounds */
+      const pair=restFor(blk.items[blk.items.length-1], blk, blk.items.length-1), rounds=Math.max(...L.map(y=>y.work));
+      s+=L.reduce((t,y)=>t+y.x+(y.last?0:y.work*y.rest),0) + rounds*pair;   /* plus any walk to the partner (hip thrust → box) */ if(rounds) lastRest=pair;
+    } else L.forEach(y=>{ s+=y.x + y.work*y.rest; if(y.work) lastRest=y.rest; });
+  });
+  return s ? Math.max(0, s-lastRest) : 0;
+}
+function sessionStarted(d){
+  return d.blocks.some((blk,bi)=>blk.items.some((it,ii)=>state.done[exKey(d,bi,ii)]===ymd() || (it.id && it.type!=="none" && !!todayEntry(it.id))));
+}
+function hhmm(t){ const x=new Date(t); return String(x.getHours()).padStart(2,"0")+":"+String(x.getMinutes()).padStart(2,"0"); }
+function etaText(d){
+  if(!d || !sessionStarted(d)) return "";
+  const now=Date.now(), tl=timerId && timerEnd>now ? Math.round((timerEnd-now)/1000) : 0;
+  const core=sessionLeft(d,false), opt=sessionLeft(d,true), m=x=>Math.max(1,Math.round(x/60));
+  if(core>0) return `≈ done ${hhmm(now+(core+tl)*1000)} · ${m(core+tl)} min left${opt?` · +${m(opt)} min if time`:""}`;
+  return opt ? `Line reached · +${m(opt)} min if time` : "";
+}
+function refreshEta(){
+  const el=document.getElementById("etaLine"); if(!el) return;
+  const t=etaText(PROGRAM[curWeek].days[curDay]); el.textContent=t; el.hidden=!t;
+}
+let etaTick=null;   /* started by the first rest timer, so a headless run (the cloud plan step) never holds a timer open */
+function ensureEtaTick(){ if(!etaTick) etaTick=setInterval(()=>{ try{ refreshEta(); }catch(e){} }, 30000); }
 function plannedGap(id, dayId){
   for(const wk of ["A","B"]) for(const d of PROGRAM[wk].days){ if(dayId && d.id!==dayId) continue;
     for(const blk of d.blocks){ const ii=blk.items.findIndex(x=>x.id===id); if(ii<0) continue;
@@ -3509,7 +3579,7 @@ function merge3(lm, rm, bm, resolve){
   });
   return out;
 }
-const META_MAX=["lastBackup","lastCheckin","lastDeload"], META_FLAG=["lcFixed","calfSl","ohtOne","wsKg","wlMoved","scBi"];
+const META_MAX=["lastBackup","lastCheckin","lastDeload"], META_FLAG=["lcFixed","calfSl","ohtOne","wsKg","wlMoved","scBi","halfFix","ideas157"];
 function mergeState(L, R, B){
   if(!R || typeof R!=="object") return L;
   const prep=x=>x?normalize(JSON.parse(JSON.stringify(x))):null;
