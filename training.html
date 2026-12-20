@@ -571,7 +571,7 @@
   <button id="tab-more"><svg viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="18.5" cy="12" r="1.2"/></svg>More<span id="moreDot" class="hidden dot"></span></button>
 </nav>
 
-<footer>Training · 20 Dec 2026 · app v15.8</footer>
+<footer>Training · 20 Dec 2026 · app v15.9</footer>
 
 <script>
 "use strict";
@@ -969,7 +969,7 @@ Object.keys(RETIRED).forEach(k => { if(!EXMETA[k]) EXMETA[k] = RETIRED[k]; });
    State
 ===================================================================== */
 const STORE_KEY = "mikkel_training_v2";
-const APP_VER = "v15.8";
+const APP_VER = "v15.9";
 
 function blankState(){
   return {logs:{}, bw:[], done:{}, notesArr:[], ready:{}, sessions:{}, acts:[], extra:{}, prac:{}, off:[], ideas:[],
@@ -1663,7 +1663,7 @@ function peakCourt3d(days){ let best=0, when=null;
    February, then a modest cut into the sand season. Rates are per week from the first weigh-in of the phase;
    the band is ±0.5 kg around the target line. One number a week is all it asks for. */
 const PHASES=[
-  {id:"gain", n:"Lean gain", from:"2026-11-10", to:"2027-02-28", rate:0.25, kcal:"≈ +250 kcal over maintenance (~3300 → ~3550)",
+  {id:"gain", n:"Lean gain", from:"2026-11-10", to:"2027-02-28", rate:0.25, restart:"2026-12-20", kcal:"≈ +250 kcal over maintenance (~3300 → ~3550)",
    macros:"protein 160–170 g (≈40 g × 4), fat 75–85 g, carbs the rest (~430–470 g), most of them on double days and before volleyball"},
   {id:"cut",  n:"Lean cut",  from:"2027-03-01", to:"2027-05-02", rate:-0.35, kcal:"≈ −400 kcal (~2900)",
    macros:"protein 170–180 g, fat ~70 g, carbs ~300–330 g; the deficit lives on Thu and Sun, never the day of volleyball"}
@@ -1676,6 +1676,8 @@ function bwOn(d){ return (state.bw||[]).filter(e=>ymd(new Date(e.ts))>=d); }
    came on 28 Nov, day 18; anchoring it to 10 Nov called him 0.6 kg behind on his first weigh-in). Else 83 at the start. */
 function phaseStart(p){
   const at=e=>ymd(new Date(e.ts)), bw=state.bw||[];
+  /* v15.9 (his yes, 20 Dec): after the weeks of illness the line starts again at the first weigh-in from the restart date */
+  if(p.restart && ymd()>=p.restart){ const e=bw.find(x=>at(x)>=p.restart && at(x)<=p.to); if(e) return {kg:e.kg, from:at(e)}; }
   const inP=bw.filter(e=>at(e)>=p.from && at(e)<=dateShift(-14,p.from));
   if(inP.length) return {kg:inP[0].kg, from:p.from};
   const before=bw.filter(e=>at(e)<p.from && at(e)>=dateShift(56,p.from));
@@ -1933,9 +1935,10 @@ function sportOn(dstr){
   if(dw===1) return volleyMonday(dstr) ? "beach volley 18:30" : null;
   if(dw===2) return pt ? "padel 07:00 + squash 17:00" : "squash 17:00";
   if(dw===3) return dstr>=WEEK_V13_FROM ? null : (lateWednesday(dstr) ? "beach volley 21:30 (late)" : "beach volley (evening)");
-  if(dw===5) return pt ? null : "padel 07:00";
+  if(dw===5) return pt || dstr>=PADEL_OFF_FROM ? null : "padel 07:00";
   return null;
 }
+const PADEL_OFF_FROM="2026-12-21";   /* v15.9, his word 20 Dec: no padel for now. A one-off still comes from the calendar */
 const SPORT_DAYS={1:"beach volley 18:30", 2:"squash 17:00", 3:"beach volley (21:30 every other week)", 5:"padel 07:00"};   /* fallback labels, old week */
 const DAYMAP={1:"upper-vert", 2:"lower-power", 5:"lower-strength", 6:"upper-horiz", 0:"upper-horiz"};                      /* old week */
 /* Where each session may go, best first (0 = Sun). A day missing from a list is off-limits. Old week (before 16 Nov). */
@@ -3119,7 +3122,7 @@ function renderPhase(){
   } else box.innerHTML="";
   if(eat) eat.innerHTML=`<details class="how"><summary>What to eat in each phase</summary>
     ${PHASES.map(p=>`<p><b>${p.n}</b> (${fmtDate(new Date(p.from+"T12:00").getTime())} → ${fmtDate(new Date(p.to+"T12:00").getTime())}, ${p.rate>0?"+":""}${p.rate} kg/week): ${p.kcal}. ${p.macros}.</p>`).join("")}
-    <p>Anchors, not counting: hit the protein per meal, keep the smoothie and the creatine, let hunger set the carbs. The scale decides the rest: two weeks outside the band, move 150 kcal. Double days (padel + squash on a Tuesday) are never light days.</p></details>`;
+    <p>Anchors, not counting: hit the protein per meal, keep the smoothie and the creatine, let hunger set the carbs. The scale decides the rest: two weeks outside the band, move 150 kcal. Double days (a session and a game) are never light days.</p></details>`;
 }
 function lineChart(points, opts){
   const W=360, H=opts.h||140, P={l:34,r:8,t:opts.unit?18:10,b:20};
