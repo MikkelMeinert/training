@@ -294,6 +294,13 @@
   .daynotes .nrow{display:flex;align-items:center;gap:10px;margin-top:8px;}
   .daynotes .nrow .nhint{flex:1;margin:0;}
   .daynotes .btn:disabled{opacity:.4;}
+  .set button.setedit{flex:1;text-align:left;color:var(--txt);font:inherit;padding:6px 0;}   /* v15.8: tap a logged set to correct it */
+  .set button.setedit b{font-weight:700;border-bottom:1px dotted var(--muted);}
+  .set.edit{flex-wrap:wrap;padding:8px 10px;box-shadow:inset 0 0 0 1px var(--accent);}
+  .set.edit select{font:inherit;font-weight:700;font-size:16px;color:var(--txt);background:var(--surface2);border:1px solid var(--line);border-radius:8px;padding:6px 8px;}
+  .set.edit .u{font-size:11px;color:var(--muted);}
+  .set.edit .editbtns{margin-left:auto;display:flex;gap:4px;}
+  .set.edit .rampbtn.on{background:var(--accent);border-color:var(--accent);}
   .set .eff{font-size:11px;color:var(--muted);white-space:nowrap;margin-right:8px;}
   .effortbox{margin-top:8px;}
   .idea{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line2);font-size:13px;color:var(--txt2);}
@@ -564,7 +571,7 @@
   <button id="tab-more"><svg viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="18.5" cy="12" r="1.2"/></svg>More<span id="moreDot" class="hidden dot"></span></button>
 </nav>
 
-<footer>Training · 4 Dec 2026 · app v15.7</footer>
+<footer>Training · 20 Dec 2026 · app v15.8</footer>
 
 <script>
 "use strict";
@@ -665,7 +672,7 @@ const SEATEDCURL = {id:"seatedcurl", n:"Seated leg curl — both legs", rx:"3×8
   cue:"Lean forward a touch, pull the heels under, 3 s back up."};
 const INVROW = {id:"invrow", n:"Inverted row (rack bar)", rx:"3×8–12 · last set to failure", type:"reps", start:{r:10}, cls:"pull", rest:90,
   lv:{lbl:"Set-up", ask:"tap how you set it up", opts:[["knees","knees bent"],["straight","legs straight"],["feet","feet on a bench"]]},
-  how:"Your one upper lift on the posterior day (28 Nov 2026), done in the RDL rests at the same rack: set a bar (or the Smith bar) at hip height, hang under it with straight arms and a straight body, pull the chest to the bar, lower all the way to a full hang. It adds a pulling session to the week at zero extra minutes, and pulling is what the shoulder wants before an evening of volleyball. Progression is the set-up: 12 reps with knees bent, then legs straight at 8, then feet on a bench. When grip gives out before the back on the last set (your note, 2 Dec), use straps for that set: the back is the muscle to take to failure. On a B week, do the B-stance RDL with kettlebells or dumbbells so the rack bar stays free.",
+  how:"Your one upper lift on the posterior day (28 Nov 2026), done in the RDL rests at the same rack: set a bar (or the Smith bar) at hip height, hang under it with straight arms and a straight body, pull the chest to the bar, lower all the way to a full hang. It adds a pulling session to the week at zero extra minutes, and pulling is what the shoulder wants before an evening of volleyball. Progression is the set-up: 12 reps with knees bent, then legs straight at 8, then feet on a bench. When grip gives out before the back on the last set (your note, 2 Dec), use straps for that set: the back is the muscle to take to failure. On a B week, use the stiff-legged deadlift bar: rack it, hang under it, plates and all (they keep it steady).",
   cue:"Body stiff as a plank, chest to the bar, all the way down every rep."};
 const BAYESCURL = {id:"bayes-curl", n:"Cable curl, arm behind the body — one arm", rx:"3×10–12 / side · last set to failure + drop set", type:"wr", st:2.5, start:{w:7.5,r:10}, r:true, cls:"pull", rest:45, drop:true,
   how:"Same low pulley and D-handle as the laterals and triceps: face away from the stack, step forward until the arm hangs slightly behind the body, curl without letting the elbow drift forward. The arm behind the body stretches the long head of the biceps under load, the position it grows best in. kg = the stack for one arm. Your second biceps exposure of the week, next to Wednesday's barbell curl.",
@@ -783,11 +790,11 @@ A:{days:[
          cue:"Set the shoulder blades down first, then pull the chest to the bar."},
         BACKEXT_V]},
       {label:"Press + curl, two bars · superset", superset:true, items:[
-        {id:"ohp", n:"Overhead press (barbell)", rx:"3×6–8 · RIR 1, last set to failure + drop set", type:"wr", st:2.5, start:{w:25,r:6}, cls:"push", drop:true, bar:20,
+        {id:"ohp", n:"Overhead press (barbell)", rx:"3×6–8 · RIR 1, last set to failure + drop set", type:"wr", st:2.5, start:{w:25,r:6}, cls:"push", drop:true, bar:20, warm:{w:20,r:10},
          gate:{k:"sh",lvl:2,act:"No overhead pressing today. Add a set of face-pulls instead — pulling is the treatment."},
          how:"Standing barbell press, 6–8 reps. Sets 1 and 2 stop with a rep or two in hand; the last set goes to failure (every clean rep there is, no lean-back), and that set decides next week's load. Then the drop: strip to about 75% (30 kg → 22.5 kg) and press to failure again. Your own bar, so the press progresses on its own and never waits for the curl. Landmine is the fallback on a grumbly day.",
          cue:"Glutes tight, ribs down, bar over mid-foot at lockout."},
-        {id:"bb-curl", n:"Barbell curl", rx:"3×8–10 · last set to failure + drop set", type:"wr", st:2.5, start:{w:20,r:8}, cls:"pull", drop:true, bar:20,
+        {id:"bb-curl", n:"Barbell curl", rx:"3×8–10 · last set to failure + drop set", type:"wr", st:2.5, start:{w:20,r:8}, cls:"pull", drop:true, bar:20, warm:{w:20,r:10},
          how:"Its own bar next to the press bar (your setup since 29 Nov: two bars, so each lift progresses at its own pace; the press will pull ahead). Last set to failure, then strip to the empty bar (20 kg) and curl to failure again; if the empty bar is all you curl, rest 15 s and go again at the same load.",
          cue:"Elbows pinned to the ribs — curl it, don't swing it."}]},
       {label:"Vertical back-off", items:[
@@ -834,7 +841,7 @@ A:{days:[
 ]},
 B:{days:[
   { id:"lower-power", day:"Lower · posterior", focus:"Hamstrings + hinge · concentric", sport:"Best: Mon morning, also on a volleyball Monday (concentric work, nothing to failure) · missed: Tue morning outside the padel weeks, else the weekend",
-    note:"Variant week of the hamstring day: B-stance RDL with inverted rows in its rests, seated leg curls, back extension; the same strength rep ranges as week A. Nothing here makes DOMS.",
+    note:"Variant week of the hamstring day: stiff-legged deadlift with inverted rows in its rests, seated leg curls, back extension; the same strength rep ranges as week A. Nothing here makes DOMS.",
     blocks:[
       {label:"Warm-up", items:[
         {n:"Full-body stretch flow", rx:"~6–8 min", type:"none", cue:"Flow, don't force.", how:FLOW},
@@ -845,10 +852,10 @@ B:{days:[
          how:"About 85% of your last top set (roughly two-thirds of your max), every rep driven as fast as possible, full rest. Six minutes of intent. If a rep slows, take 5 kg off.",
          cue:"If the bar slows, it's too heavy."}]},
       {label:"Primary + one upper lift · superset", main:true, superset:true, items:[
-        {id:"bstance-rdl", n:"B-stance RDL", rx:"3×8 · RIR 2–3", type:"wr", st:2.5, start:{w:30,r:8}, seed:{from:"slrdl",p:1.5,what:"single-leg RDL (one DB)"}, r:true, cls:"legs", grp:"hams", ramp:true,
-         gate:{k:"lb",lvl:2,act:"Skip — loaded hinge. Lying curls cover the hamstring today."},
-         how:"Set-up: a kettlebell or dumbbell in each hand (kettlebells grip better, your note of 2 Dec); kg = both together. Right leg works first: left foot half a step back, toes level with the right heel, on the ball of the foot. The back foot is a kickstand for balance; 70–80% of the weight stays on the front leg. The rep: soft front knee, push the hips straight back, bells close to the front shin, back flat, down until the front hamstring pulls hard (about mid-shin), then drive the front heel down and squeeze the glute to stand. All reps on the right, then the left. Faults: the front knee bending more as you go down (that is a squat; keep the shin near vertical), pushing off the back foot, the hips twisting open. RIR 2–3 on purpose: the hamstring at length is the target, the back is along for the ride.",
-         cue:"Front shin stays vertical, hips back until the front hamstring pulls; squeeze the glute to stand."},
+        {id:"sldl", n:"Stiff-legged deadlift (barbell)", rx:"3×8–10 · RIR 2–3", type:"wr", st:2.5, start:{w:50,r:8}, seed:{from:"deadlift",p:0.67,what:"deadlift"}, cls:"legs", grp:"hams", ramp:true,
+         gate:{k:"lb",lvl:2,act:"Skip: this is a loaded hinge. The leg curls cover the hamstrings today."},
+         how:"Took over from the B-stance RDL on 20 Dec 2026 (your note: the B-stance pulled on the left side of your back; both hamstrings work together here, so the load is even). kg = bar + plates. Take the bar from the rack at mid-thigh, feet hip-width, knees soft and then fixed at that angle. Push the hips straight back, bar sliding down the thighs, back flat, until the hamstrings pull hard (about mid-shin; stop earlier if the back starts to round), then drive the hips forward to stand. It does not touch the floor between reps. First time is about two thirds of your deadlift: light for the back, honest for the hamstrings. RIR 2–3 on every set. If it pulls on one side of the back, stop there and do the curls. The inverted row uses the same bar on the same hooks.",
+         cue:"Hips back, not down; bar stays on the legs; stop where the hamstrings stop you."},
         INVROW]},
       {label:"Accessory", items:[
         SEATEDCURL]},
@@ -884,11 +891,11 @@ B:{days:[
          cue:"Blades down first, pull, then lower for a slow three."},
         BACKEXT_V]},
       {label:"Press + curl, two bars · superset", superset:true, items:[
-        {id:"ohp", n:"Overhead press (barbell)", rx:"3×6–8 · RIR 1, last set to failure + drop set", type:"wr", st:2.5, start:{w:25,r:6}, cls:"push", drop:true, bar:20,
+        {id:"ohp", n:"Overhead press (barbell)", rx:"3×6–8 · RIR 1, last set to failure + drop set", type:"wr", st:2.5, start:{w:25,r:6}, cls:"push", drop:true, bar:20, warm:{w:20,r:10},
          gate:{k:"sh",lvl:2,act:"No pressing. Extra face-pulls instead."},
          how:"Same as week A: two sets with a rep or two in hand, the last to failure, then strip the bar to about 75% and press to failure again. The last set decides next week's load.",
          cue:"Ribs down, no lean-back."},
-        {id:"bb-curl", n:"Barbell curl", rx:"3×8–10 · last set to failure + drop set", type:"wr", st:2.5, start:{w:20,r:8}, cls:"pull", drop:true, bar:20,
+        {id:"bb-curl", n:"Barbell curl", rx:"3×8–10 · last set to failure + drop set", type:"wr", st:2.5, start:{w:20,r:8}, cls:"pull", drop:true, bar:20, warm:{w:20,r:10},
          how:"Its own bar next to the press bar. Last set to failure, then strip to the empty bar and curl to failure again.",
          cue:"Elbows pinned."}]},
       {label:"Vertical back-off", items:[
@@ -953,6 +960,7 @@ const RETIRED = {
   "sumo-dl":{name:"Sumo deadlift (retired 21 Nov 2026, never logged; barbell on B weeks)", type:"wr", cls:"legs", grp:"hinge"},
   "trapbar-dl":{name:"Trap-bar deadlift (retired 22 Nov 2026; barbell both weeks)", type:"wr", cls:"legs", grp:"hinge"},
   "walk-lunge":{name:"Walking lunge — plate overhead (off-plan)", type:"wr", cls:"legs"},
+  "bstance-rdl":{name:"B-stance RDL (retired 20 Dec 2026; stiff-legged deadlift since)", type:"wr", cls:"legs", grp:"hams"},
   "seatedcurl-sl":{name:"Seated leg curl — one leg (retired 2 Dec 2026; both legs since)", type:"wr", cls:"legs", grp:"hams"}
 };
 Object.keys(RETIRED).forEach(k => { if(!EXMETA[k]) EXMETA[k] = RETIRED[k]; });
@@ -961,7 +969,7 @@ Object.keys(RETIRED).forEach(k => { if(!EXMETA[k]) EXMETA[k] = RETIRED[k]; });
    State
 ===================================================================== */
 const STORE_KEY = "mikkel_training_v2";
-const APP_VER = "v15.7";
+const APP_VER = "v15.8";
 
 function blankState(){
   return {logs:{}, bw:[], done:{}, notesArr:[], ready:{}, sessions:{}, acts:[], extra:{}, prac:{}, off:[], ideas:[],
@@ -1054,6 +1062,14 @@ function migrate(st){
     (st.ideas||[]).forEach(i=>{ if(!i.done && IDEAS_DONE_V157.some(([a,b])=>i.ts>=a && i.ts<=b)) i.done="2026-12-04"; });
     st.meta.ideas157 = true;
   }
+  /* v15.8: 20 Dec was the posterior day; a tap on the strength tab first had filed it as strength. Back from three weeks of
+     illness and work he asked for his usual kilos: no automatic cuts until 17 Jan (fullOn). His 4 Dec idea is built. */
+  if(!st.meta.back158 && st.sessions && st.sessions["2026-12-20"]){
+    if(st.sessions["2026-12-20"]==="lower-strength" && ((st.logs||{})["bstance-rdl"]||[]).some(e=>ymd(new Date(e.ts))==="2026-12-20")) st.sessions["2026-12-20"]="lower-power";
+    if(st.meta.fullUntil===undefined) st.meta.fullUntil="2027-01-17";
+    (st.ideas||[]).forEach(i=>{ if(i.ts===1796370703685 && !i.done) i.done="2026-12-20"; });
+    st.meta.back158 = true;
+  }
   return st;
 }
 function load(){
@@ -1125,7 +1141,7 @@ function workSets(it){
 /* Rest after a set (v15, his note of 28 Nov: suggested rest per exercise, so it can be analysed). Main compounds 2.5–3 min,
    other leg work 2, upper accessories 1.5, small and alternating-side work 1. Supersets: the last item carries the pair's
    rest, earlier items the walk to the partner (0 = no timer). */
-const REST={deadlift:180, hipthrust:150, "bstance-rdl":150, slrdl:120, pullup:150, rfess:120, revlunge:120, nordic:120,
+const REST={deadlift:180, hipthrust:150, "bstance-rdl":150, sldl:150, slrdl:120, pullup:150, rfess:120, revlunge:120, nordic:120,
   "speed-hipthrust":90, latpulldown:90, "bb-curl":120, csrow:60, lyingcurl:60, seatedcurl:60, copenhagen:60, "oh-triceps":60,
   revpecdeck:60, backext:75, invrow:90, "bayes-curl":45, pallof:45, hangraise:60, hang:45, facepull:45, wallsit:60, tke:30, "legext-tempo":60,
   "calf-sl":60, tib:150, bound:60, boxjump:90};
@@ -1191,7 +1207,18 @@ function autoWeek(){
   const w=Math.floor((Date.now()-bs.getTime())/(7*864e5));
   return (w<0 || w%2===0) ? "A" : "B";
 }
-function markSessionToday(dayId){ if(!state.sessions[ymd()]){ state.sessions[ymd()]=dayId; save(); } }
+/* v15.8: the day is the session he trained, not the tab he tapped first. On 20 Dec a warm-up tick on the strength tab filed
+   the whole posterior day as strength, and the planner then thought strength was done. Now the label moves to the session
+   with more working lifts ticked today (plus: the set being logged right now). */
+function isWork(it){ return !!(it && it.id && it.type!=="none" && !NOT_WORK.includes(it.id)); }
+function dayWork(dayId){
+  const t=ymd(); return Object.keys(state.done).filter(k=>state.done[k]===t).filter(k=>{ const c=cardCtx(k); return c && c.d.id===dayId && isWork(c.it); }).length;
+}
+function markSessionToday(dayId, plus){
+  const t=ymd(), cur=state.sessions[t]; if(cur===dayId) return;
+  if(cur && !(dayWork(dayId)+(plus||0)>dayWork(cur))) return;
+  state.sessions[t]=dayId; save();
+}
 function sessionsThisWeek(){ const wk=isoWeek(ymd()); return Object.keys(state.sessions).filter(d=>isoWeek(d)===wk).length; }
 function doneThisWeek(){
   const wk=isoWeek(ymd());
@@ -1373,6 +1400,21 @@ function courtYesterday(){
   const min=a.reduce((s,x)=>s+(x.min||0),0), load=a.reduce((s,x)=>s+(x.min||0)*(x.rpe||5),0);
   return (min>=150 || load>=600) ? {min, load} : null;
 }
+/* v15.8 (20 Dec 2026, his call after three thin weeks: "feel strong and ready, no need to lower volume or kilos"): full
+   loads. While it runs, time off cuts nothing: no gap or layoff ramp-in and no 10% plateau reset. A lift untouched for two
+   weeks comes back at the kilos and reps it had (the best of its last three entries), not above, and climbs from the next
+   session. What still lowers a load is his body, not the calendar: a readiness 2+, its ramp, and reps under the range.
+   Set on a card ("Feel strong?") for four weeks, or turned off in the status strip. */
+const FULL_DAYS=28, FULL_HOLD_DAYS=14;
+function fullOn(){ return !!state.meta.fullUntil && ymd()<=state.meta.fullUntil; }
+function backAtLast(it, le, rr, t){
+  const d=daysSince(ymd(new Date(le.ts)));
+  if(!fullOn() || d<FULL_HOLD_DAYS || !(t.w>0) || (it.type!=="wr" && it.type!=="wradd")) return t;
+  const a=(state.logs[it.id]||[]).filter(e=>e.r!=null && e.ts>Date.now()-CAP_MEMORY_DAYS*864e5).slice(-3), top=Math.max(...a.map(e=>e.w||0));
+  if(!(top>0)) return t;
+  const w=Math.min(t.w, top), best=Math.max(...a.filter(e=>(e.w||0)>=w).map(e=>e.r)), r=Math.max(rr.lo, Math.min(t.w>top ? rr.hi : t.r, rr.hi, best));
+  return w===t.w && r===t.r ? t : {w, r, chip:"flat", txt:`→ aim ${w} kg × ${r}`, why:`${d} days since the last one: your usual kilos, then it climbs`};
+}
 function target(it){
   if(!it.id || it.type==="none" || it.type==="w" || NO_ADVICE.includes(it.id)) return null;
   const le=lastEntry(it.id), rr=repRange(it.rx), st=it.st||2.5, down=x=>Math.floor(x/st+1e-9)*st;
@@ -1381,7 +1423,7 @@ function target(it){
     return (sd && rr) ? {w:sd.w, r:rr.lo, chip:"ramp", txt:`★ start · ${sd.w} kg × ${rr.lo}`, why:sd.why} : null;
   }
   const rp=rampFor(it);
-  if(rp && rr) return {w:rp.w, r:rr.lo, chip:"ramp", txt:`↺ ramp-in · ${rp.w} kg × ${rr.lo}`, why:`≈${rp.pct}% · ${rp.why}`, k:rp.k};
+  if(rp && rr) return {w:rp.w, r:rr.lo, chip:"ramp", txt:`↺ ramp-in · ${rp.w} kg × ${rr.lo}`, why:`≈${rp.pct}% · ${rp.why}`, k:rp.k, gap:!rp.k};
   if(PRESS_IDS.includes(it.id) && shoulderAmber()) return {w:le.w, r:le.r, chip:"amber", txt:"reps only · shoulder"};
   if(!rr) return null;
   if(it.type==="wsec"){
@@ -1406,7 +1448,7 @@ function target(it){
     if(le.r>=rr.hi) return {r:le.r, chip:"up", txt:"↑ add load or extend the range"};
     const r=Math.min(le.r+1, rr.hi); return {r, chip:"flat", txt:`→ aim ${r}${unit}`};
   }
-  const pl=plateau(it,rr);
+  const pl=fullOn() && le.w>0 ? null : plateau(it,rr);
   if(pl){
     if(it.type==="wradd" && !(le.w>0))
       return {w:le.w, r:le.r, chip:"reset", txt:`plateau · ${pl.n} sessions at ${pl.lo}–${pl.hi}`, why:`since ${fmtDate(pl.since)}. Frequency is the fix: practice sets every session, log the first set, weight only at ${rr.hi}`};
@@ -1414,7 +1456,7 @@ function target(it){
     /* v13: a 10% reset that rounds back onto the same plate is no reset (5 kg on the back extension): add a rep */
     if(w2>=pl.w){ const r=Math.min(le.r+1, rr.hi);
       return {w:le.w, r, chip:"flat", txt:`→ aim ${le.w} kg × ${r}`, why:`${pl.n} sessions at ${pl.w} kg × ${pl.lo===pl.hi?pl.lo:pl.lo+"–"+pl.hi}: the plate is too big a step here, so add a rep`}; }
-    return {w:w2, r:rr.lo, chip:"reset", txt:`↓ reset · ${w2} kg × ${rr.lo}`, why:`${pl.n} sessions at ${pl.w} kg since ${fmtDate(pl.since)}: drop 10%, rebuild a rep a session`};
+    return {w:w2, r:rr.lo, chip:"reset", txt:`↓ reset · ${w2} kg × ${rr.lo}`, why:`${pl.n} sessions at ${pl.w} kg since ${fmtDate(pl.since)}: drop 10%, rebuild a rep a session`, gap:true};
   }
   const small = it.type!=="wradd" && st > 0.2*(le.w||0);      /* light accessories: reps before plates */
   let t;
@@ -1477,6 +1519,7 @@ function target(it){
     if(zl && zl.w>0){ const inc=incFor(it,zl.w); w2=Math.max(round1(zl.w-inc), Math.min(w2, round1(zl.w+2*inc))); }
     t={w:w2, r:rr.lo, chip:"flat", txt:`→ ${w2} kg × ${rr.lo}`, why:`from your recent best (${round1(cap)} kg e1RM)`};
   }
+  t=backAtLast(it, le, rr, t);
   /* v13: not the hip thrust. It is concentric and glute-led, and its slot (Wednesday) follows the Tuesday court double:
      with the hold on it, it could never progress. Knee, hinge and hamstring lifts still hold. */
   const cy = it.cls==="legs" && it.grp!=="hips" && !NOT_WORK.includes(it.id) ? courtYesterday() : null;
@@ -1489,7 +1532,8 @@ function target(it){
 function advice(it){
   const t=target(it); if(!t) return "";
   return `<span class="chip ${t.chip}">${t.txt}</span>`+(t.why?`<span class="best">${t.why}</span>`:"")+
-    (t.k ? `<button class="linkbtn clr" data-clear="${t.k}">Physio cleared it?</button>` : "");
+    (t.k ? `<button class="linkbtn clr" data-clear="${t.k}">Physio cleared it?</button>` : "")+
+    (t.gap ? `<button class="linkbtn clr" data-full>Feel strong? Keep my usual kilos</button>` : "");
 }
 
 /* ---------- intelligence: ramp-in after a flare or a gap ----------
@@ -1517,7 +1561,7 @@ function seedFor(it){
    then one mild session (~92%). Alternating Bulgarian / reverse lunge or trap bar / sumo by week would otherwise
    ramp in at 85% every single time. */
 const FAMILY_STALE_DAYS=42;
-const FAMILY={lyingcurl:"kcurl", seatedcurl:"kcurl", rfess:"ssq", revlunge:"ssq", "trapbar-dl":"dl", "sumo-dl":"dl", deadlift:"dl", slrdl:"rdl", "bstance-rdl":"rdl", "incline-press":"hpress", "chest-press":"hpress"};
+const FAMILY={lyingcurl:"kcurl", seatedcurl:"kcurl", rfess:"ssq", revlunge:"ssq", "trapbar-dl":"dl", "sumo-dl":"dl", deadlift:"dl", slrdl:"rdl", "bstance-rdl":"rdl", sldl:"rdl", "incline-press":"hpress", "chest-press":"hpress"};
 function famLastTs(id){
   const f=FAMILY[id], ids=f ? Object.keys(FAMILY).filter(k=>FAMILY[k]===f) : [id];
   return Math.max(0, ...ids.map(k=>{ const a=state.logs[k]||[]; return a.length ? a[a.length-1].ts : 0; }));
@@ -1550,6 +1594,7 @@ function rampFor(it){
         why:`${STRUCT[it.gate.k]} ${n?"ramp, step 2":"2+ on "+fmtDate(new Date(fd+"T12:00").getTime())}`}));
     }
   }
+  if(!fullOn()){
   const gap=lastGapReset(), gapTs=gap ? new Date(gap+"T00:00").getTime() : 0, fam=famLastTs(it.id);
   const dLe=daysSince(ymd(new Date(le.ts))), dFam=daysSince(ymd(new Date(fam)));
   const prev=arr[arr.length-2], dGap=prev ? Math.round((le.ts-prev.ts)/864e5) : 0;
@@ -1568,6 +1613,7 @@ function rampFor(it){
     const o=opt(prev, 0.925, {pct:92, why:`back from a ${dGap}-day gap, step 2`});
     /* only a step if it asks for more than the last session did (12.5 kg → 12.5 kg is not one) */
     if(o && (rr ? e1rmCap(o.w,rr.lo)>e1rmCap(le.w,le.r) : o.w>le.w)) opts.push(o);
+  }
   }
   const ok=opts.filter(Boolean);
   if(!ok.length) return null;
@@ -1662,7 +1708,7 @@ function phaseStatus(dstr){
 /* ---------- exercise search: every exercise the app knows, current week's version first ---------- */
 const ALIASES={rfess:"bss split squat", ohp:"military shoulder press", tke:"terminal knee band", "legext-tempo":"quad",
   csrow:"dumbbell db", "calf-sl":"calves", tib:"shin tibialis", lyingcurl:"hamstring leg curl", nordic:"hamstring",
-  hipthrust:"glute bridge", "speed-hipthrust":"glute power", slrdl:"romanian hinge", "bstance-rdl":"romanian hinge kickstand",
+  hipthrust:"glute bridge", "speed-hipthrust":"glute power", slrdl:"romanian hinge", "bstance-rdl":"romanian hinge kickstand", sldl:"romanian rdl hinge straight leg",
   deadlift:"hinge conventional barbell", "trapbar-dl":"hex trap bar deadlift hinge", "sumo-dl":"sumo wide deadlift hinge",
   "walk-lunge":"walking lunge overhead plate", backext:"hyperextension lower back", hang:"dead hang decompress", facepull:"rear delt rope",
   revpecdeck:"rear delt fly", latraise:"side delt shoulder", "cable-latraise":"side delt shoulder", "oh-triceps":"arms",
@@ -2045,12 +2091,17 @@ function courtLoad(dstr){
   const a=actsBetween(dstr,dstr).filter(isCourt);
   if(a.length) return {min:a.reduce((s,x)=>s+(x.min||0),0), load:a.reduce((s,x)=>s+(x.min||0)*(x.rpe||5),0)};
   const x=weekDay(dstr); if(!x) return {min:0, load:0};
-  const iv=(x.sport||[]).filter(p=>/volley|padel|squash|tennis|badminton/.test(p.kind)).map(p=>[toMin(p.start), toMin(p.end,1)]).sort((p,q)=>p[0]-q[0]);
+  /* v15.8: the court time (play) where Overblik gives it, not door to door: squash read as 150 min and pushed leg days away */
+  const iv=(x.sport||[]).filter(p=>/volley|padel|squash|tennis|badminton/.test(p.kind)).map(p=>p.play && HHMM_RE.test(p.play.start) && HHMM_RE.test(p.play.end) && p.play.start<p.play.end ? p.play : p).map(p=>[toMin(p.start), toMin(p.end,1)]).sort((p,q)=>p[0]-q[0]);
   let min=0, end=-1; iv.forEach(([s0,e0])=>{ const s1=Math.max(s0,end); if(e0>s1){ min+=e0-s1; end=e0; } });
   return {min, load:min*7};
 }
 function heavyCourt(dstr){ const c=courtLoad(dstr); return c.min>=150 || c.load>=600; }
 function volleyDay(dstr){ const v=volleyOn(dstr); return v===null ? (weekState().ok ? false : volleyMonday(dstr) && new Date(dstr+"T12:00").getDay()===1) : v; }
+/* v15.8: days he wants to train back to back (his note, 20 Dec: every day until the 23rd, then maybe away). In a window an
+   empty day costs more than two upper days in a row; every hard rule (leg-day spacing, sport, windows) still holds. */
+const PUSH_WINDOWS=[{from:"2026-12-21", to:"2026-12-23"}], PUSH_COST=8;
+function pushOn(d){ return PUSH_WINDOWS.some(w=>d>=w.from && d<=w.to); }
 function weekPlan(t){
   t=t||ymd();
   if(!weekState().ok || t<WEEKPLAN_FROM) return null;
@@ -2076,9 +2127,10 @@ function weekPlan(t){
       if(A.id===B.id && g<3) return Infinity;                                        /* the same session twice inside three days */
       if(A.id==="lower-strength" && B.id==="lower-power" && g<3) return Infinity;      /* strength makes the soreness: 3 days to the posterior day */
       if(A.id==="lower-power" && B.id==="lower-strength" && g<1) return Infinity;
-      if(g===1 && UPPER_IDS.indexOf(A.id)>=0 && UPPER_IDS.indexOf(B.id)>=0) c+=5;     /* the same pull, press and arm muscles two days running */
+      if(g===1 && UPPER_IDS.indexOf(A.id)>=0 && UPPER_IDS.indexOf(B.id)>=0) c+=pushOn(B.d)?1:5;     /* the same pull, press and arm muscles two days running */
       if(g===1 && HAM_IDS.indexOf(A.id)>=0 && HAM_IDS.indexOf(B.id)>=0) c+=2;         /* hamstrings two days running (his graft side) */
     }
+    days.forEach((d,i)=>{ if(pushOn(d) && !used[i] && !(i===0 && today) && ids.some(id=>opts[id].indexOf(i)>=0)) c+=PUSH_COST; });
     for(const id of ids){
       const i=pl[id], since=daysSince(lastBefore(id, days[0]) || lastDoneOf(id));
       if(i<0){ c+=MISS_COST[id]+(since>=10?5:0); continue; }
@@ -2179,7 +2231,11 @@ function renderStrip(){
     pills.push(`<span class="pill info">weigh in</span>`);
     details.push(`<p><b>${ph.p.n}, week ${ph.wk}: one weigh-in a week.</b> PureGym scale after a session, same time of day. Target today ≈ ${round1(ph.t)} kg${ph.le?` (last ${ph.le.kg} kg, ${fmtDate(ph.le.ts)})`:""}. A full scan goes in Body on the Train tab, a plain weigh-in in Trends.</p>`);
   }
-  if(!deloadActive() && reEntry()){
+  if(fullOn()){
+    pills.push(`<span class="pill info">full loads</span>`);
+    details.push(`<p><b>Full loads until ${fmtD(state.meta.fullUntil)}.</b> Time off lowers nothing: a lift you have not done for two weeks comes back at its last kilos and reps, then climbs. A readiness 2+ still rewrites its cards. <button data-fulloff>Use ramp-ins again</button></p>`);
+  }
+  if(!deloadActive() && !fullOn() && reEntry()){
     pills.push(`<span class="pill info">re-entry</span>`);
     const lay=layoffDays();
     details.push(`<p><b>${lay>=LAYOFF_DAYS?`${lay} days since your last session`:"Just back from a break"}.</b> A layoff is a deload: the fatigue clock has reset itself, so no deload is owed. The cards already carry the reduced loads: ~92% after a break under three weeks, ~85% after a longer one and on knee and back lifts (tendons re-adapt slower than muscle). One session each, then they climb back.</p>`);
@@ -2198,6 +2254,7 @@ function renderStrip(){
   det.innerHTML = details.join("");
   det.classList.toggle("hidden", !stripOpen || !details.length);
   el.onclick = ()=>{ stripOpen=!stripOpen; renderStrip(); };
+  det.querySelectorAll("[data-fulloff]").forEach(b=>b.addEventListener("click",e=>{ e.stopPropagation(); state.meta.fullUntil=null; save(); renderStrip(); renderDay(); }));
   det.querySelectorAll("[data-deload-start]").forEach(b=>b.addEventListener("click",e=>{
     e.stopPropagation();
     state.meta.deloadUntil=ymd(new Date(Date.now()+6*864e5));
@@ -2311,6 +2368,8 @@ function renderDay(){
     if(c.scrollIntoView) c.scrollIntoView({behavior:"smooth",block:"center"});
     c.classList.remove("flash"); void c.offsetWidth; c.classList.add("flash");
   });
+  elProgram.querySelectorAll("[data-full]").forEach(b=>b.onclick=()=>{ state.meta.fullUntil=dateShift(-FULL_DAYS); save(); renderDay(); renderStrip(); });
+  bindSetEdit();
   elProgram.querySelectorAll("[data-clear]").forEach(b=>b.onclick=()=>{
     const k=b.dataset.clear;
     if(!confirm(`Has a physio cleared your ${STRUCT[k]}? Ramp-ins from flags up to today stop. A new 2+ starts them again.`)) return;
@@ -2329,13 +2388,14 @@ const FEEL=[
 /* v15.7 (his idea, 2 Dec: he rates in halves, "legs 2.5, playing 3.5"): 1 to 5 in steps of a half */
 const FEEL_STEPS=[1,1.5,2,2.5,3,3.5,4,4.5,5];
 const feelLbl=v=>v%1 ? Math.floor(v)+"½" : String(v);
-/* v15: the PureGym Bodytracker scan. Three numbers carry it (weight, fat %, muscle mass); body water is an optional
-   quality check: the scale reads impedance, and a hydration swing moves the fat % by itself. BMI, fat mass, fat-free
+/* v15: the PureGym Bodytracker scan. Three numbers carry it (weight, fat %, muscle mass). v15.8: body water
+   is no longer asked for. In all 17 scans it is 73% of the fat-free mass, so the scale computes it from the fat % and it cannot
+   check it (and since 4 Dec it was mostly typed in kg, which flagged good scans). Old values stay in the data. BMI, fat mass, fat-free
    mass, waist-hip ratio and resting metabolism are computed by the scale from these (or from formulas), so they are
    computed here too, not typed. Each scan is a bw entry with extra fields: the phase, the chart and the sync read kg as before. */
-const SCAN_FIELDS=[["kg","Weight","kg",30,200],["fat","Fat","%",3,50],["mm","Muscle mass","kg",15,90],["water","Body water (optional)","%",40,75]];
+const SCAN_FIELDS=[["kg","Weight","kg",30,200],["fat","Fat","%",3,50],["mm","Muscle mass","kg",15,90]];
 function lastScan(){ const a=(state.bw||[]).filter(b=>b.fat!=null||b.mm!=null); return a.length?a[a.length-1]:null; }
-function scanText(b){ return [`${b.kg} kg`, b.fat!=null?`fat ${b.fat}%`:"", b.mm!=null?`muscle ${b.mm} kg`:"", b.water!=null?`water ${b.water}%`:""].filter(Boolean).join(" · "); }
+function scanText(b){ return [`${b.kg} kg`, b.fat!=null?`fat ${b.fat}%`:"", b.mm!=null?`muscle ${b.mm} kg`:""].filter(Boolean).join(" · "); }
 function newDraft(type){
   const la=lastActOf(type);
   return {type, date:ymd(), min:la?la.min:ACTS[type].min, rpe:la?la.rpe:(ACTS[type].rpe||5), name:(type==="other"&&la&&la.name)||""};
@@ -2380,7 +2440,7 @@ function activityHtml(){
   if(bodyOpen){
     const ls=lastScan(), lb=(state.bw||[]).length?state.bw[state.bw.length-1]:null;
     h+=`<div class="actform"><div class="scan">${SCAN_FIELDS.map(([k,l,u])=>`<label>${l}<input type="text" inputmode="decimal" autocomplete="off" data-scan="${k}" placeholder="${u}" value="${k==="kg"?(ls?ls.kg:lb?lb.kg:""):(ls&&ls[k]!=null?ls[k]:"")}"></label>`).join("")}</div>
-      <p class="scanhint">From the PureGym scan: Kropsvægt, Fedtprocent, Muskelmasse, Kropsvand. Prefilled with your last scan: change what moved. Comma or dot both work. Scan before training; one scan is noise, the 7-day weight average and four scans against the four before are the signal.</p>
+      <p class="scanhint">From the PureGym scan: Kropsvægt, Fedtprocent, Muskelmasse. Prefilled with your last scan: change what moved. Comma or dot both work. Scan before training; one scan is noise, the 7-day weight average and four scans against the four before are the signal.</p>
       <div class="log one" style="margin-top:0"><span class="actsum" style="margin:0;text-align:left">${ls?`Last scan ${fmtDate(ls.ts)}: ${scanText(ls)}`:"No scan yet"}</span>
         <button class="logbtn" data-scansave>Save</button></div></div>`;
   }
@@ -2394,9 +2454,9 @@ function activityHtml(){
   if(offOpen){
     const od=offDraft, past=(state.off||[]).filter(o=>!o.to || o.to>=dateShift(120)).slice().sort((a,b)=>a.from<b.from?-1:1);
     h+=`<div class="actform"><div class="opts">${Object.keys(OFF_KINDS).map(k=>`<button data-offkind="${k}" class="${od.kind===k?"on":""}">${OFF_KINDS[k]}</button>`).join("")}</div>
-      <div class="offrow"><div><p class="flbl">From</p><input type="date" data-offfrom value="${od.from}" max="${ymd()}"></div>
-        <div><p class="flbl">To (empty = still going)</p><input type="date" data-offto value="${od.to||""}" max="${ymd()}"></div></div>
-      <div class="log one" style="margin-top:0"><span class="actsum" style="margin:0;text-align:left">Nothing is due while it runs; these days leave the session rates. Past periods can be added too.</span>
+      <div class="offrow"><div><p class="flbl">From</p><input type="date" data-offfrom value="${od.from}"${od.kind==="away"?"":` max="${ymd()}"`}></div>
+        <div><p class="flbl">To (empty = still going)</p><input type="date" data-offto value="${od.to||""}"${od.kind==="away"?"":` max="${ymd()}"`}></div></div>
+      <div class="log one" style="margin-top:0"><span class="actsum" style="margin:0;text-align:left">Nothing is due while it runs; these days leave the session rates. Past periods can be added too, and a trip ahead of time (Away, with both dates).</span>
         <button class="logbtn" data-offsave>Save</button></div>
       ${past.length?`<div class="actlist">${past.map(o=>`<span class="actchip off">${offText(o)}<button data-offdel="${o.ts}" aria-label="delete ${offText(o)}">×</button></span>`).join("")}</div>`:""}</div>`;
   }
@@ -2448,8 +2508,10 @@ function bindActs(){
   q("[data-offfrom]").forEach(i=>i.onchange=()=>{ if(i.value) offDraft.from=i.value; });
   q("[data-offto]").forEach(i=>i.onchange=()=>{ offDraft.to=i.value||""; });
   q("[data-offsave]").forEach(b=>b.onclick=()=>{
-    const od=offDraft; if(!od || !od.from || od.from>ymd()) return;
-    const to = od.to && od.to>=od.from ? (od.to>ymd()?ymd():od.to) : null;
+    /* v15.8: a trip can be logged before it starts, so the week plan works around it; illness still ends today at the latest */
+    const od=offDraft, away=od && od.kind==="away"; if(!od || !od.from || (od.from>ymd() && !away)) return;
+    const to = od.to && od.to>=od.from ? (od.to>ymd() && !away ? ymd() : od.to) : null;
+    if(od.from>ymd() && !to){ actMsg="A trip ahead needs both dates."; rer(); return; }
     state.off=(state.off||[]).concat({ts:Date.now(), kind:od.kind, from:od.from, to}).sort((a,b)=>a.from<b.from?-1:a.from>b.from?1:a.ts-b.ts);
     save(); offOpen=false; offDraft=null;
     actMsg=`Logged: ${escapeHtml(offText(state.off.find(o=>o.from===od.from && o.kind===od.kind)))}.`+(to?"":" Tap \"I'm back\" when it is over.");
@@ -2578,12 +2640,51 @@ let lvPick={};
 /* v15.6 (his note, 2 Dec): in a superset the next set is the partner's, not round two of the same lift. The turn is the
    first item, in block order, with the fewest sets logged today among those that still have work sets to do; an item
    that is gated to "skip" or has nothing to log is left out. null outside a superset or when the round is done. */
+/* v15.8 (his note, 4 Dec): the press and the curl each open with the empty bar × 10. Not logged, ticked like a ramp set; both
+   bars before the first work set, so the turn stays on an untouched warm-up until it is ticked or that lift has a set. */
+function warmOpen(blk){
+  const d=PROGRAM[curWeek].days[curDay], bi=d.blocks.indexOf(blk); if(bi<0) return null;
+  const i=blk.items.findIndex((it,ii)=>it.warm && !gateFor(it) && !todayEntry(it.id) && state.done[exKey(d,bi,ii)]!==ymd() && state.done[exKey(d,bi,ii)+"|ramp"]!==ymd());
+  return i<0 ? null : blk.items[i].id;
+}
 function ssTurn(blk){
   if(!blk || !blk.superset || !blk.items) return null;
+  const wu=warmOpen(blk); if(wu) return wu;
   const c=blk.items.filter(it=>it.id && it.type!=="none" && !(gateFor(it) && /^skip/i.test(gateFor(it).act||"")))
     .map(it=>({id:it.id, n:setsIn(todayEntry(it.id)).length, need:workSets(it)})).filter(x=>x.n<x.need);
   if(c.length<1) return null;
   const lo=Math.min(...c.map(x=>x.n)); return c.find(x=>x.n===lo).id;
+}
+/* v15.8 (his idea, 4 Dec): correct a logged set. Tap the set (today's), or "Edit" on the last-time line (any earlier day's
+   latest entry). The set keeps its own ts (when it was done); the correction gets its own time, ed. The day's top set is
+   worked out again, so targets, PRs and trends follow. The draft lives here, so a redraw while he edits loses nothing. */
+let editSet=null, editPrev=null;
+function entryOn(id, day){ return (state.logs[id]||[]).find(e=>ymd(new Date(e.ts))===day) || null; }
+function loggedRow(it, e, i, lbl, extra){
+  const x=setsIn(e)[i], day=ymd(new Date(e.ts)), k=`${it.id}|${day}|${i}`;
+  if(editSet && editSet.k===k){
+    const showW=x.w!=null || it.type==="wr" || it.type==="wradd" || it.type==="wsec", secs=it.type==="sec"||it.type==="wsec";
+    return `<div class="set edit"><span class="sn">${lbl}</span>${showW?`${wheelHtml("w", editSet.w, it, "data-ew", "kg")}<span class="u">KG</span>`:""}${wheelHtml(secs?"s":"r", editSet.r, it, "data-er", secs?"sec":"reps")}<span class="u">${secs?"SEC":"REPS"}</span>
+      <span class="editbtns"><button data-editcancel>Cancel</button><button class="rampbtn on" data-editsave>Save</button></span></div>`;
+  }
+  return `<div class="set logged"><span class="sn">${lbl}</span><button class="setedit" data-setedit="${k}" aria-label="correct ${lbl}"><b>${fmtSet(it,x)}</b>${extra||""}</button>`;
+}
+function saveSetEdit(id, day, i, w, r){
+  const e=entryOn(id, day); if(!e) return false;
+  const x=e.sets && e.sets.length ? e.sets[i] : e; if(!x || ((x.w==null || x.w===w) && x.r===r)) return false;
+  const now=Date.now(); if(w!=null) x.w=w; x.r=r; x.ed=now; e.ed=now;
+  if(e.sets && e.sets.length){ const top=topOf(id, e.sets); if(top.w!=null) e.w=top.w; else delete e.w; e.r=top.r; }
+  save(); return true;
+}
+function bindSetEdit(){
+  const q=s=>elProgram.querySelectorAll(s), rer=()=>{ renderDay(); renderStrip(); };
+  q("[data-setedit]").forEach(b=>b.onclick=()=>{ const k=b.dataset.setedit, [id,day,i]=k.split("|"), x=setsIn(entryOn(id,day))[+i]; if(!x) return;
+    editSet={k, w:x.w!=null?x.w:null, r:x.r}; rer(); });
+  q("[data-ew]").forEach(i=>i.onchange=()=>{ if(editSet) editSet.w=parseFloat(i.value)||0; });
+  q("[data-er]").forEach(i=>i.onchange=()=>{ if(editSet) editSet.r=parseInt(i.value)||0; });
+  q("[data-editcancel]").forEach(b=>b.onclick=()=>{ editSet=null; rer(); });
+  q("[data-editsave]").forEach(b=>b.onclick=()=>{ if(!editSet) return; const [id,day,i]=editSet.k.split("|"); saveSetEdit(id, day, +i, editSet.w, editSet.r); editSet=null; rer(); });
+  q("[data-editprev]").forEach(b=>b.onclick=()=>{ editPrev=editPrev===b.dataset.editprev?null:b.dataset.editprev; editSet=null; rer(); });
 }
 function exerciseHtml(d,blk,bi,it,ii,from){
   const key=exKey(d,bi,ii);
@@ -2622,17 +2723,18 @@ function exerciseHtml(d,blk,bi,it,ii,from){
       if(dl.rp){ nx={w:l.w, r:Math.max(1, Math.round(l.r/2))}; dropTxt=" after 15 s rest → failure"; } else nx={w:dl.w, r:l.r}; }
     let sh="", rampNext=false;
     const turn=ssTurn(blk), myTurn=!turn || turn===it.id;
-    if(it.ramp && p0.w>0 && !g){
-      const st=it.st||2.5, rw=Math.max(st, Math.round(p0.w*0.6/st)*st), on=state.done[key+"|ramp"]===ymd();
+    if((it.ramp || it.warm) && p0.w>0 && !g){
+      const st=it.st||2.5, rw=it.warm ? it.warm.w : Math.max(st, Math.round(p0.w*0.6/st)*st), on=state.done[key+"|ramp"]===ymd();
       rampNext=!on && !done.length && myTurn;
       /* v15.6 (his note, 2 Dec: "I can't log the ramp set"): a labelled button, not a faint circle */
-      sh+=`<div class="set ${on?"logged":rampNext?"next":"later"}"><span class="sn">Ramp</span><span class="sv2">≈ ${rw} kg × 5</span><button class="rampbtn ${on?"on":""}" data-ramp="${key}" aria-label="ramp set done">${on?"✓ Done":"Done"}</button></div>`;
+      sh+=`<div class="set ${on?"logged":rampNext?"next":"later"}"><span class="sn">${it.warm?"Bar":"Ramp"}</span><span class="sv2">${it.warm?`${rw} kg × ${it.warm.r}, easy`:`≈ ${rw} kg × 5`}</span><button class="rampbtn ${on?"on":""}" data-ramp="${key}" aria-label="${it.warm?"warm-up":"ramp"} set done">${on?"✓ Done":"Done"}</button></div>`;
     }
     for(let i=0;i<Math.max(nd, done.length);i++){
       const lbl = dropOn && i===n ? "Drop" : `Set ${i+1}`, eff=i<n ? setEffort(it, i, n, g) : "";
       if(i<done.length){
         const x=done[i], miss=rr && x.r!=null && x.r<rr.lo && it.type!=="sec" && !x.d ? `<span class="miss">under ${rr.lo}</span>` : "";
-        sh+=`<div class="set logged"><span class="sn">${lbl}</span><span class="sv2"><b>${fmtSet(it,x)}</b>${miss}</span><span class="ok">✓</span>${te && te.sets ? `<button data-setdel="${it.id}|${i}" aria-label="delete set ${i+1}">×</button>` : ""}</div>`;
+        const row=loggedRow(it, te, i, lbl, miss);
+        sh+=/^<div class="set edit"/.test(row) ? row : row+`<span class="ok">✓</span>${te && te.sets ? `<button data-setdel="${it.id}|${i}" aria-label="delete set ${i+1}">×</button>` : ""}</div>`;
       } else { /* a drop row not reached yet previews its own load, not the work sets' */
         const dl = lbl==="Drop" && i>done.length ? dropLoad(it, nx.w||0) : null;
         const sv = dl ? (dl.rp ? `${fmtSet(it,nx)} after 15 s rest → failure` : `≈ ${dl.w} kg → failure`) : fmtSet(it,nx)+(lbl==="Drop"?dropTxt:"");
@@ -2653,7 +2755,9 @@ function exerciseHtml(d,blk,bi,it,ii,from){
       const cur = te && te.lv!=null ? te.lv : lvPick[it.id]!=null ? lvPick[it.id] : plan && plan.lv!=null ? plan.lv : prevE && prevE.lv!=null ? prevE.lv : null;
       inner+=`<div class="lvrow"><span class="lvl">${it.lv.lbl}</span><div class="opts">${it.lv.opts.map(([v,l])=>`<button data-lv="${it.id}|${v}" class="${cur!=null&&String(cur)===v?"on":""}">${l}</button>`).join("")}</div></div>`;
     }
-    inner+=`<div class="${prevE?"last":"last empty"}"><span>${lastLine(it.id, prevE)}</span>${te ? (te.pl ? `<span class="best">plan today ${fmtSet(it,te.pl)}${te.pl.lv!=null?" · "+lvText(it.id,te.pl.lv):""}</span>` : "") : advice(it)}</div>`;
+    const pk=prevE ? it.id+"|"+ymd(new Date(prevE.ts)) : "";
+    if(prevE && editPrev===pk) inner+=`<div class="sets">${setsIn(prevE).map((x,i)=>{ const row=loggedRow(it, prevE, i, x.d?"Drop":`Set ${i+1}`, ""); return /^<div class="set edit"/.test(row) ? row : row+`</div>`; }).join("")}</div>`;
+    inner+=`<div class="${prevE?"last":"last empty"}"><span>${lastLine(it.id, prevE)}${prevE?` <button class="linkbtn clr" data-editprev="${pk}">${editPrev===pk?"Close":"Edit"}</button>`:""}</span>${te ? (te.pl ? `<span class="best">plan today ${fmtSet(it,te.pl)}${te.pl.lv!=null?" · "+lvText(it.id,te.pl.lv):""}</span>` : "") : advice(it)}</div>`;
   }
   if(it.cue || it.how){
     inner+=`<details class="how"><summary>Cues &amp; demo</summary>${it.cue?`<p><b>Focus:</b> ${it.cue}</p>`:""}${it.how?`<p>${it.how}</p>`:""}`+
@@ -2724,7 +2828,7 @@ function logSet(id, set, key, rest, n){
   if(it.lv){ const lv = lvPick[id]!=null ? lvPick[id] : te.lv!=null ? te.lv : te.pl && te.pl.lv!=null ? te.pl.lv : null;
     if(lv!=null) te.lv=String(lv); delete lvPick[id]; }
   if(!state.meta.setsFrom) state.meta.setsFrom=ymd();
-  markSessionToday(PROGRAM[curWeek].days[curDay].id);
+  markSessionToday(PROGRAM[curWeek].days[curDay].id, isWork(it)?1:0);
   if(key && te.sets.length>=n) state.done[key]=ymd();
   save();
   if(rest>0 && !(dropFor(it, gateFor(it)) && te.sets.length===n)){        /* v15.3: n = work sets; straight into the drop set, no timer */
@@ -2756,7 +2860,7 @@ function onLevel(b){
 }
 function onRamp(b){
   const k=b.dataset.ramp+"|ramp";
-  if(state.done[k]===ymd()) delete state.done[k]; else { state.done[k]=ymd(); startTimer(60, "after the ramp set"); }
+  if(state.done[k]===ymd()) delete state.done[k]; else { state.done[k]=ymd(); const c=cardCtx(b.dataset.ramp); if(!(c && c.it.warm)) startTimer(60, "after the ramp set"); }
   save(); renderDay();
 }
 function itemOfKey(key){
@@ -2984,11 +3088,6 @@ function renderDose(){
 /* v15: body scans. Fat mass and fat-free mass are computed (weight × fat %), never typed. A scan whose body water is
    1.5+ points off the median of the others is marked: hydration moves an impedance fat % by itself. */
 function scans(){ return (state.bw||[]).filter(b=>b.fat!=null || b.mm!=null); }
-function waterOff(b, all){
-  if(b.water==null) return false; const o=all.filter(x=>x!==b && x.water!=null).map(x=>x.water).sort((a,c)=>a-c);
-  if(o.length<3) return false; const med=o.length%2?o[(o.length-1)/2]:(o[o.length/2-1]+o[o.length/2])/2;
-  return Math.abs(b.water-med)>=1.5;
-}
 /* v15.3: with a scan at every visit one scan is noise; four against the four before is a trend */
 function fourScans(all){
   const f=all.filter(b=>b.fat!=null); if(f.length<8 || f[f.length-8].ts<Date.now()-120*864e5) return "";   /* eight scans inside four months */
@@ -3002,8 +3101,8 @@ function renderBody(){
   const rows=all.slice(-6).reverse(), f=all[0], l=all[all.length-1], d=(a,b)=>{ const x=round1(a-b); return (x>0?"+":"")+x; };
   const yr=t=>new Date(t).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"2-digit"});
   box.innerHTML=`<table class="bodytbl"><tr><th>Scan</th><th>Weight</th><th>Fat %</th><th>Muscle</th><th>Fat</th><th>Fat-free</th></tr>`+
-    rows.map(b=>{ const q=waterOff(b,all), f1=x=>x==null?"–":(+x).toFixed(1); return `<tr><td>${yr(b.ts)}</td><td>${f1(b.kg)}</td><td${q?' class="q"':""}>${b.fat!=null?f1(b.fat)+(q?" ?":""):"–"}</td><td>${f1(b.mm)}</td><td>${f1(fatKg(b))}</td><td>${b.fat!=null?f1(b.kg-fatKg(b)):"–"}</td></tr>`; }).join("")+`</table>`+
-    (all.length>1 ? `<p class="info" style="margin:8px 0 0">Since ${yr(f.ts)} (${all.length} scans): weight ${d(l.kg,f.kg)} kg${l.mm!=null&&f.mm!=null?`, muscle ${d(l.mm,f.mm)} kg`:""}${fatKg(l)!=null&&fatKg(f)!=null?`, fat mass ${d(fatKg(l),fatKg(f))} kg`:""}. Masses in kg; "?" marks a scan whose body water was 1.5+ points off your usual, so its fat % is less trustworthy.</p>` : "")+
+    rows.map(b=>{ const f1=x=>x==null?"–":(+x).toFixed(1); return `<tr><td>${yr(b.ts)}</td><td>${f1(b.kg)}</td><td>${f1(b.fat)}</td><td>${f1(b.mm)}</td><td>${f1(fatKg(b))}</td><td>${b.fat!=null?f1(b.kg-fatKg(b)):"–"}</td></tr>`; }).join("")+`</table>`+
+    (all.length>1 ? `<p class="info" style="margin:8px 0 0">Since ${yr(f.ts)} (${all.length} scans): weight ${d(l.kg,f.kg)} kg${l.mm!=null&&f.mm!=null?`, muscle ${d(l.mm,f.mm)} kg`:""}${fatKg(l)!=null&&fatKg(f)!=null?`, fat mass ${d(fatKg(l),fatKg(f))} kg`:""}. Masses in kg.</p>` : "")+
     fourScans(all);
   const fc=document.getElementById("ffmChart"), fp=all.filter(b=>b.fat!=null).map(b=>({x:b.ts, y:round1(b.kg-fatKg(b))}));
   if(fc) fc.innerHTML = fp.length>1 ? `<p class="info" style="margin:12px 0 0"><b>Fat-free mass, every scan</b> (kg): the number the gain phase is for.</p>`+lineChart(fp,{color:"var(--ok)", unit:"kg", h:120, dots:fp, dotColor:"var(--ok)"}) : "";
@@ -3179,7 +3278,7 @@ function sessionLeft(d, opt){
       const work=Math.max(0,n-have), dropLeft=Math.max(0,Math.min(drop,n+drop-have));
       if(!work && !dropLeft) return null;
       let x=work*SET_SEC + dropLeft*(SET_SEC+15);                 /* a drop set follows its last set after ~15 s */
-      if(!have){ x+=SETUP_SEC; if(it.ramp && !g && state.done[key+"|ramp"]!==ymd()) x+=SET_SEC+60; }
+      if(!have){ x+=SETUP_SEC; if(it.ramp && !g && state.done[key+"|ramp"]!==ymd()) x+=SET_SEC+60; if(it.warm && !g && state.done[key+"|ramp"]!==ymd()) x+=SET_SEC; }
       return {x, work, rest:restFor(it,blk,ii), last:ii===blk.items.length-1};
     }).filter(Boolean);
     if(!L.length) return;
@@ -3277,7 +3376,7 @@ function buildCheckin(){
     if(f) L.push(`Bodyweight (12 months): ${f.kg} → ${l.kg} kg (${l.kg-f.kg>=0?"+":""}${round1(l.kg-f.kg)} kg, ${yr.length} logs)`);
     const sc=scans();
     if(sc.length){ const a=sc[0], z=sc[sc.length-1], prev=sc.length>1?sc[sc.length-2]:null, dd=(x,y)=>(x-y>=0?"+":"")+round1(x-y);
-      L.push(`Body scans: ${sc.length} since ${ymd(new Date(a.ts))} · latest ${ymd(new Date(z.ts))}: ${scanText(z)}, fat mass ${fatKg(z)!=null?fatKg(z):"–"} kg, fat-free ${z.fat!=null?round1(z.kg-fatKg(z)):"–"} kg${waterOff(z,sc)?" (water off usual: read the fat % with care)":""}`+
+      L.push(`Body scans: ${sc.length} since ${ymd(new Date(a.ts))} · latest ${ymd(new Date(z.ts))}: ${scanText(z)}, fat mass ${fatKg(z)!=null?fatKg(z):"–"} kg, fat-free ${z.fat!=null?round1(z.kg-fatKg(z)):"–"} kg`+
         (prev?` · vs previous (${ymd(new Date(prev.ts))}): weight ${dd(z.kg,prev.kg)}${z.mm!=null&&prev.mm!=null?`, muscle ${dd(z.mm,prev.mm)}`:""}${fatKg(z)!=null&&fatKg(prev)!=null?`, fat mass ${dd(fatKg(z),fatKg(prev))}`:""} kg`:"")); }
   }
   { const ph=phaseStatus(); if(ph) L.push(`Phase: ${ph.p.n} week ${ph.wk} (${ph.p.from} → ${ph.p.to}, ${ph.p.rate>0?"+":""}${ph.p.rate} kg/wk) · start ${ph.start} kg · target today ${round1(ph.t)} kg${ph.nAvg>1?` · 7-day average ${ph.avg} kg (${ph.nAvg} weigh-ins)`:""} · ${ph.verdict}${ph.hold?` · surplus on hold: ${ph.sess14} sessions in 14 days (5+ wanted)`:""}`); }
@@ -3558,7 +3657,7 @@ const KEYED={
   ideas:    st=>new Map((st.ideas||[]).map(o=>[String(o.ts), o]))
 };
 const RESOLVE={   /* both sides changed the same record */
-  logs:  (l,r)=> r.e.ts>l.e.ts ? r : l,                 // the later entry of the day
+  logs:  (l,r)=> Math.max(r.e.ts,r.e.ed||0)>Math.max(l.e.ts,l.e.ed||0) ? r : l,   // the later entry of the day; a correction counts as later (v15.8)
   ready: (l,r)=> Object.assign({}, r, l)                  // this device's taps, the other's extra fields
 };
 function merge3(lm, rm, bm, resolve){
@@ -3579,7 +3678,7 @@ function merge3(lm, rm, bm, resolve){
   });
   return out;
 }
-const META_MAX=["lastBackup","lastCheckin","lastDeload"], META_FLAG=["lcFixed","calfSl","ohtOne","wsKg","wlMoved","scBi","halfFix","ideas157"];
+const META_MAX=["lastBackup","lastCheckin","lastDeload"], META_FLAG=["lcFixed","calfSl","ohtOne","wsKg","wlMoved","scBi","halfFix","ideas157","back158"];
 function mergeState(L, R, B){
   if(!R || typeof R!=="object") return L;
   const prep=x=>x?normalize(JSON.parse(JSON.stringify(x))):null;
@@ -3621,7 +3720,7 @@ function mergeState(L, R, B){
    v13.3: on days a fresh week.json covers, an entry also has "start" and "end" (HH:MM, the slot from fitOn) and
    "fuel": true when the day has sport. Days the calendar does not cover keep the standing week and carry no times. */
 var PLAN_PATH="plan.json", PLAN_DAYS=14, _planP=Promise.resolve();
-const PLAN_SHORT={seatedcurl:"Seated curl", nordic:"Nordics", slrdl:"SL-RDL", "bstance-rdl":"B-stance RDL", hipthrust:"Hip thrust", lyingcurl:"Lying curl", rfess:"Bulgarian split squat", revlunge:"Reverse lunge"};
+const PLAN_SHORT={seatedcurl:"Seated curl", nordic:"Nordics", slrdl:"SL-RDL", "bstance-rdl":"B-stance RDL", sldl:"Stiff-legged deadlift", hipthrust:"Hip thrust", lyingcurl:"Lying curl", rfess:"Bulgarian split squat", revlunge:"Reverse lunge"};
 const PLAN_DOW=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
 function weekOn(dstr){
   const bs=new Date(state.meta.blockStart+"T00:00:00"), w=Math.floor((new Date(dstr+"T12:00").getTime()-bs.getTime())/(7*864e5));
