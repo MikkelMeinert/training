@@ -571,7 +571,7 @@
   <button id="tab-more"><svg viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="18.5" cy="12" r="1.2"/></svg>More<span id="moreDot" class="hidden dot"></span></button>
 </nav>
 
-<footer>Training · 29 Dec 2026 · app v15.10</footer>
+<footer>Training · 29 Dec 2026 · app v15.11</footer>
 
 <script>
 "use strict";
@@ -973,7 +973,7 @@ Object.keys(RETIRED).forEach(k => { if(!EXMETA[k]) EXMETA[k] = RETIRED[k]; });
    State
 ===================================================================== */
 const STORE_KEY = "mikkel_training_v2";
-const APP_VER = "v15.10";
+const APP_VER = "v15.11";
 
 function blankState(){
   return {logs:{}, bw:[], done:{}, notesArr:[], ready:{}, sessions:{}, acts:[], extra:{}, prac:{}, off:[], ideas:[],
@@ -1415,10 +1415,24 @@ function incFor(it,w){
   const st=it.st||2.5; if(!(w>0)) return st;
   return Math.max(st, Math.round(w*(it.cls==="legs"?0.05:0.025)/st)*st);
 }
-function zoneEntries(it,rr){ return (state.logs[it.id]||[]).filter(e=>inZone(e,rr,it)); }
+/* v15.11 (his answer, 29 Dec: 40, 30, 30 on the stiff-legged deadlift because 40 was too much). The day's top set is the heaviest
+   one, so the engine read 40 × 6 as his level and asked for 37.5 next. When every set at the heaviest load fell under the range
+   and the last two or more work sets were done at one lighter load, that load is the one he works at: targets, ramp-ins and
+   recent capacity read the settled sets. A last set alone that drops off after good ones is normal fatigue and changes nothing.
+   The log, PRs and trends keep the real top set. */
+function settled(it,e){
+  const rr=it && it.type==="wr" ? repRange(it.rx) : null, wk=rr && e && e.sets ? e.sets.filter(x=>!x.d && x.w>0 && x.r!=null) : [];
+  if(wk.length<3) return e;
+  const w=wk[wk.length-1].w, hi=Math.max(...wk.map(x=>x.w)); let i=wk.length; while(i>0 && wk[i-1].w===w) i--;
+  const sets=wk.slice(i);
+  if(w>=hi || sets.length<2 || wk.some(x=>x.w===hi && x.r>=rr.lo)) return e;
+  return Object.assign({}, e, {w, r:Math.max(...sets.map(x=>x.r)), sets, from:hi});
+}
+function engineLog(it){ return (state.logs[it.id]||[]).map(e=>settled(it,e)); }
+function zoneEntries(it,rr){ return engineLog(it).filter(e=>inZone(e,rr,it)); }
 const CAP_MEMORY_DAYS=120;
 function recentBest(it,days){
-  const arr=(state.logs[it.id]||[]).filter(e=>e.r!=null), now=Date.now();
+  const arr=engineLog(it).filter(e=>e.r!=null), now=Date.now();
   let pool=arr.filter(e=>e.ts>now-days*864e5);
   /* v13: thin evidence (a lift just back from a gap) reaches back to the last three entries inside four months,
      so the capacity from before the gap is remembered and the rebuild after a ramp-in has something to climb to */
@@ -1458,14 +1472,14 @@ function fullOn(){ return !!state.meta.fullUntil && ymd()<=state.meta.fullUntil;
 function backAtLast(it, le, rr, t){
   const d=daysSince(ymd(new Date(le.ts)));
   if(!fullOn() || d<FULL_HOLD_DAYS || !(t.w>0) || (it.type!=="wr" && it.type!=="wradd")) return t;
-  const a=(state.logs[it.id]||[]).filter(e=>e.r!=null && e.ts>Date.now()-CAP_MEMORY_DAYS*864e5).slice(-3), top=Math.max(...a.map(e=>e.w||0));
+  const a=engineLog(it).filter(e=>e.r!=null && e.ts>Date.now()-CAP_MEMORY_DAYS*864e5).slice(-3), top=Math.max(...a.map(e=>e.w||0));
   if(!(top>0)) return t;
   const w=Math.min(t.w, top), best=Math.max(...a.filter(e=>(e.w||0)>=w).map(e=>e.r)), r=Math.max(rr.lo, Math.min(t.w>top ? rr.hi : t.r, rr.hi, best));
   return w===t.w && r===t.r ? t : {w, r, chip:"flat", txt:`→ aim ${w} kg × ${r}`, why:`${d} days since the last one: your usual kilos, then it climbs`};
 }
 function target(it){
   if(!it.id || it.type==="none" || it.type==="w" || NO_ADVICE.includes(it.id)) return null;
-  const le=lastEntry(it.id), rr=repRange(it.rx), st=it.st||2.5, down=x=>Math.floor(x/st+1e-9)*st;
+  const le=settled(it, lastEntry(it.id)), rr=repRange(it.rx), st=it.st||2.5, down=x=>Math.floor(x/st+1e-9)*st;
   if(!le || le.r==null){
     const sd=seedFor(it) || (it.guess && it.start && it.start.w>0 && !gateFor(it) ? {w:it.start.w, why:it.guess} : null);   /* v15.6: a stated first guess */
     return (sd && rr) ? {w:sd.w, r:rr.lo, chip:"ramp", txt:`★ start · ${sd.w} kg × ${rr.lo}`, why:sd.why} : null;
@@ -1568,6 +1582,7 @@ function target(it){
     t={w:w2, r:rr.lo, chip:"flat", txt:`→ ${w2} kg × ${rr.lo}`, why:`from your recent best (${round1(cap)} kg e1RM)`};
   }
   t=backAtLast(it, le, rr, t);
+  if(le.from && t.w===le.w) t.why=`${le.from} kg was too much last time and you settled at ${le.w}: from there`;
   /* v13: not the hip thrust. It is concentric and glute-led, and its slot (Wednesday) follows the Tuesday court double:
      with the hold on it, it could never progress. Knee, hinge and hamstring lifts still hold. */
   const cy = it.cls==="legs" && it.grp!=="hips" && !NOT_WORK.includes(it.id) ? courtYesterday() : null;
@@ -1624,7 +1639,7 @@ function lastLayoffDays(){
 }
 function rampFor(it){
   if(!it || !it.id || (it.type!=="wr" && it.type!=="wradd") || NO_ADVICE.includes(it.id) || NOT_WORK.includes(it.id)) return null;
-  const arr=state.logs[it.id]||[], le=arr[arr.length-1];
+  const arr=engineLog(it), le=arr[arr.length-1];
   if(!le || !(le.w>0) || gateFor(it)) return null;          /* bodyweight work, or gated today: the amber line rules */
   const st=it.st||2.5, down=x=>Math.floor(x/st+1e-9)*st, opts=[], rr=repRange(it.rx);
   /* One option: p of the reference load, and (v13) never more than p of the reference CAPACITY in today's rep zone:
