@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Mikkel — Training</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0b0d11">
@@ -31,7 +31,7 @@
     font-synthesis:none; color-scheme:dark;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
-  html{background:var(--bg);}
+  html{background:var(--bg);touch-action:pan-x pan-y;}   /* v15.10: scroll only, no pinch or double-tap zoom */
   body{margin:0;background:var(--bg);color:var(--txt);
     font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
     font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased;
@@ -571,7 +571,7 @@
   <button id="tab-more"><svg viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="18.5" cy="12" r="1.2"/></svg>More<span id="moreDot" class="hidden dot"></span></button>
 </nav>
 
-<footer>Training · 20 Dec 2026 · app v15.9</footer>
+<footer>Training · 29 Dec 2026 · app v15.10</footer>
 
 <script>
 "use strict";
@@ -591,6 +591,7 @@
      ramp  true: one ramp set (~60% of today's target × 5) heads the set checklist (v15; it was two sets, 50% and 75%)
      rest  seconds of rest after a set (v15). In a superset the LAST item carries the pair's rest; earlier items carry
            the walk to the partner (0 = no timer). Default from restFor(): main block 150, legs 120, upper 90, core 60.
+           After the last set of a block the timer runs a transition instead (restAfter, v15.10).
      lv    {lbl, opts:[[value,label],...]}: a level logged with the session (v15): the Nordic's controlled angle,
            the Copenhagen lever, the box height. Order = progression order.
    Logged entry (state.logs[id][i]): {ts, w?, r} is the TOP set of the day (what the engine, trends and PRs read,
@@ -623,11 +624,13 @@ const CUFF = {n:"Cable cuff ER: at the side + 90/90", rx:"1–2×10–12 / side 
   how:"Your routine, at one cable with a D-handle. (1) At the side: pulley at elbow height, stand side-on with the working arm away from the stack, elbow bent 90° and tucked to the ribs (a rolled towel under it helps), turn the forearm out and back: about 5 kg × 10 a side. " +
     "(2) 90/90: face the pulley set at about shoulder height, upper arm out to the side at shoulder height, elbow at 90°, forearm tipped forward toward the stack; rotate it up until it points at the ceiling: about 2.5 kg × 12 a side. That second one is the spiking position, the one that matters most for a volleyball shoulder. " +
     "In the warm-up both stop about 3 reps short of failure: a tired cuff holds the ball of the shoulder less well under the presses and pull-ups that follow. If you want the to-failure sets you used to do at 2.5 kg, put them at the very end of the session. Add a rep before a plate; the 90/90 is the one to grow."};
-/* v11.4: pull-ups were 5–6 reps for three months at one exposure a week. Frequency is what moves a stuck
-   pull-up, and you're already hanging from the bar at the start of every session — so the other three
-   sessions get two easy sets there. Not logged: practice, not a workout. */
-const PULLUP_PRACTICE = {n:"Pull-up practice", rx:"3×3 easy", type:"none",
-  cue:"You're at the bar anyway: three sets of 3, a minute apart, stopping at least 3 reps short of failure. Crisp reps, full hang to chin over: practice, not a workout. Frequency is what moves a stuck pull-up, and it stays in the gym, so each visit carries a little more (three sets since 17 Nov). When the first set on the vertical day reaches 8, make these 3×4."};
+/* v11.4: pull-ups were 5–6 reps for three months at one exposure a week. Frequency is what moves a stuck pull-up, so the
+   other three sessions get easy sets at the bar. v15.10 (his idea, 28 Dec): logged as three sets, and before the hang, so
+   both hangs follow each other. Practice, not work: left out of the volume, fatigue, stall, PR and target logic. */
+const PULLUP_PRACTICE = {id:"pullup-prac", n:"Pull-up practice", rx:"3×3 easy", type:"reps", start:{r:3}, cls:"pull", rest:60, practice:true,
+  gate:{k:"sh",lvl:2,act:"Neutral grip or a band, and stop at the first pinch. Skip if the hang hurts."},
+  how:"Three easy sets at the bar before the hang, a minute apart. The card fills in 3 reps, so each set is one tap. Hang for a few seconds first if the shoulders feel stiff.",
+  cue:"Three sets of 3, stopping at least 3 reps short of failure. Crisp reps, full hang to chin over: practice, not a workout. Frequency is what moves a stuck pull-up, and it stays in the gym, so each visit carries a little more. When the first set on the vertical day reaches 8, make these 3×4."};
 /* v15 (28 Nov 2026, his note): hamstring work before the heavy leg sets, and guidance for a lift that is not measured
    in kg. The Nordic moves to the front of Lower · strength on both weeks. What progresses is the break-point angle
    (logged as lv), not the rep count: 4–6 reps at one angle, then one mark lower and back to 4. */
@@ -672,7 +675,7 @@ const SEATEDCURL = {id:"seatedcurl", n:"Seated leg curl — both legs", rx:"3×8
   cue:"Lean forward a touch, pull the heels under, 3 s back up."};
 const INVROW = {id:"invrow", n:"Inverted row (rack bar)", rx:"3×8–12 · last set to failure", type:"reps", start:{r:10}, cls:"pull", rest:90,
   lv:{lbl:"Set-up", ask:"tap how you set it up", opts:[["knees","knees bent"],["straight","legs straight"],["feet","feet on a bench"]]},
-  how:"Your one upper lift on the posterior day (28 Nov 2026), done in the RDL rests at the same rack: set a bar (or the Smith bar) at hip height, hang under it with straight arms and a straight body, pull the chest to the bar, lower all the way to a full hang. It adds a pulling session to the week at zero extra minutes, and pulling is what the shoulder wants before an evening of volleyball. Progression is the set-up: 12 reps with knees bent, then legs straight at 8, then feet on a bench. When grip gives out before the back on the last set (your note, 2 Dec), use straps for that set: the back is the muscle to take to failure. On a B week, use the stiff-legged deadlift bar: rack it, hang under it, plates and all (they keep it steady).",
+  how:"Inverted means you hang under the bar, not underhand: take an overhand grip a little wider than the shoulders. Your one upper lift on the posterior day (28 Nov 2026), done in the RDL rests at the same rack: set a bar (or the Smith bar) at hip height, hang under it with straight arms and a straight body, pull the chest to the bar, lower all the way to a full hang. It adds a pulling session to the week at zero extra minutes, and pulling is what the shoulder wants before an evening of volleyball. Progression is the set-up: 12 reps with knees bent, then legs straight at 8, then feet on a bench. When grip gives out before the back on the last set (your note, 2 Dec), use straps for that set: the back is the muscle to take to failure. On a B week, use the stiff-legged deadlift bar: rack it, hang under it, plates and all (they keep it steady).",
   cue:"Body stiff as a plank, chest to the bar, all the way down every rep."};
 const BAYESCURL = {id:"bayes-curl", n:"Cable curl, arm behind the body — one arm", rx:"3×10–12 / side · last set to failure + drop set", type:"wr", st:2.5, start:{w:7.5,r:10}, r:true, cls:"pull", rest:45, drop:true,
   how:"Same low pulley and D-handle as the laterals and triceps: face away from the stack, step forward until the arm hangs slightly behind the body, curl without letting the elbow drift forward. The arm behind the body stretches the long head of the biceps under load, the position it grows best in. kg = the stack for one arm. Your second biceps exposure of the week, next to Wednesday's barbell curl.",
@@ -694,7 +697,7 @@ function horizBlocks(week){
   const A=week==="A";
   return [
     {label:"Warm-up", items:[
-      HANG, PULLUP_PRACTICE,
+      PULLUP_PRACTICE, HANG,
       CUFF,
       FACEPULL]},
     {label:"Leg lead", items:[ A ?
@@ -741,7 +744,7 @@ A:{days:[
     blocks:[
       {label:"Warm-up", items:[
         {n:"Full-body stretch flow", rx:"~6–8 min", type:"none", cue:"Flow, don't force.", how:FLOW},
-        HANG, PULLUP_PRACTICE]},
+        PULLUP_PRACTICE, HANG]},
       {label:"Power", items:[
         {id:"speed-hipthrust", n:"Hip thrust — speed sets", rx:"3×5 · ~85% of your last top set, fast", type:"wr", st:2.5, start:{w:60,r:5}, cls:"legs", grp:"hips", pct:{of:"hipthrust",p:0.85},
          gate:{k:"lb",lvl:2,act:"Skip. Bracing hard at speed is the worst thing for an angry back."},
@@ -812,7 +815,7 @@ A:{days:[
     blocks:[
       {label:"Warm-up", items:[
         {n:"Full-body stretch flow", rx:"~6–8 min", type:"none", cue:"Don't skip the world's greatest stretch.", how:FLOW},
-        HANG, PULLUP_PRACTICE,
+        PULLUP_PRACTICE, HANG,
         {id:"wallsit", n:"Wall-sit isometric", rx:"3×45–60 s · 15–20 kg", type:"wsec", st:2.5, start:{w:20,r:45}, cls:"legs",
          how:"Back flat on the wall, thighs near parallel, plate on the lap — kg = the plate. Time to 60 s, then +2.5 kg and back to 45 s. Isometrics reduce tendon pain acutely; this is knee treatment, not filler.",
          cue:"Sit hard into the wall — thighs burn, knees stay quiet."},
@@ -841,11 +844,11 @@ A:{days:[
 ]},
 B:{days:[
   { id:"lower-power", day:"Lower · posterior", focus:"Hamstrings + hinge · concentric", sport:"Best: Mon morning, also on a volleyball Monday (concentric work, nothing to failure) · missed: Tue morning outside the padel weeks, else the weekend",
-    note:"Variant week of the hamstring day: stiff-legged deadlift with inverted rows in its rests, seated leg curls, back extension; the same strength rep ranges as week A. Nothing here makes DOMS.",
+    note:"Variant week of the hamstring day: stiff-legged deadlift with inverted rows in its rests, seated leg curls, back extensions with hanging leg raises in their rests; the same strength rep ranges as week A. Nothing here makes DOMS.",
     blocks:[
       {label:"Warm-up", items:[
         {n:"Full-body stretch flow", rx:"~6–8 min", type:"none", cue:"Flow, don't force.", how:FLOW},
-        HANG, PULLUP_PRACTICE]},
+        PULLUP_PRACTICE, HANG]},
       {label:"Power", items:[
         {id:"speed-hipthrust", n:"Hip thrust — speed sets", rx:"3×6 · ~85% of your last top set, fast", type:"wr", st:2.5, start:{w:60,r:6}, cls:"legs", grp:"hips", pct:{of:"hipthrust",p:0.85},
          gate:{k:"lb",lvl:2,act:"Skip while the back is loud."},
@@ -859,16 +862,17 @@ B:{days:[
         INVROW]},
       {label:"Accessory", items:[
         SEATEDCURL]},
-      {label:"Lower back", items:[
+      /* v15.10 (his idea, 28 Dec): leg raises in the back-extension rests. No shared muscle, so neither set waits for the other. */
+      {label:"Back extension + leg raise · superset", superset:true, items:[
         {id:"backext", n:"45° back extension", rx:"2×12–15", type:"wradd", bwf:0.5, st:5, start:{w:5,r:12}, cls:"core", grp:"hinge",
          gate:{k:"lb",lvl:2,act:"Bodyweight, 2×15, short of full extension — but do it."},
          how:"Plate back on: 5 kg × 12 today, 10 kg × 12–15 is the target. Progressive medicine.",
-         cue:"Long spine, glutes to rise."}]},
-      {label:"Core", opt:true, items:[
-        {id:"hangraise", n:"Hanging leg raise", rx:"3×8–12", type:"reps", start:{r:8}, cls:"core",
+         cue:"Long spine, glutes to rise."},
+        {id:"hangraise", n:"Hanging leg raise", rx:"3×8–12", type:"reps", start:{r:8}, cls:"core", rest:45,
+         lv:{lbl:"Legs", ask:"tap how the legs were", opts:[["knees","knees bent"],["mix","straight, then bent"],["straight","legs straight"]]},
          gate:{k:"lb",lvl:2,act:"Knees only, slow, or just hang."},
-         how:"Hang from the bar, raise knees or straight legs to hip height or above.",
-         cue:"No swing — own the way down."}]}
+         how:"Hang from the bar and raise the legs to hip height or above. The legs are the load (your note, 28 Dec): bent knees are the light version, straight legs the heavy one. The step between: start each set with as many straight-leg reps as you can without swinging, then bend the knees to finish. 12 reps at one level, then the next level at 8. In the middle level, try for one more straight rep each time.",
+         cue:"No swing: own the way down."}]}
     ]},
 
   { id:"upper-vert", day:"Upper · vertical", focus:"Hip thrust lead · vertical pull + press", sport:"Best: Wed morning. Hip thrusts are concentric, so a game tonight costs nothing · missed: Thu, Fri or the weekend",
@@ -913,7 +917,7 @@ B:{days:[
     blocks:[
       {label:"Warm-up", items:[
         {n:"Full-body stretch flow", rx:"~6–8 min", type:"none", cue:"Especially before lunging.", how:FLOW},
-        HANG, PULLUP_PRACTICE,
+        PULLUP_PRACTICE, HANG,
         {id:"legext-tempo", n:"Leg extension — light tempo", rx:"3×10 · 3 s down", type:"wr", st:2.5, start:{w:20,r:10}, cls:"legs",
          gate:{k:"knee",lvl:2,act:"Lighter and slower still — this is the treatment, don't skip it."},
          how:"Light weight, 3 s on the way down. Tendon medicine, not a quad workout.",
@@ -969,7 +973,7 @@ Object.keys(RETIRED).forEach(k => { if(!EXMETA[k]) EXMETA[k] = RETIRED[k]; });
    State
 ===================================================================== */
 const STORE_KEY = "mikkel_training_v2";
-const APP_VER = "v15.9";
+const APP_VER = "v15.10";
 
 function blankState(){
   return {logs:{}, bw:[], done:{}, notesArr:[], ready:{}, sessions:{}, acts:[], extra:{}, prac:{}, off:[], ideas:[],
@@ -1005,6 +1009,7 @@ const SC_BI_FROM = Date.parse("2026-12-02T12:00:00+01:00");
 const HALF_FIX = {1796228666183:{legs:2.5, play:3.5}, 1796321883796:{legs:2.5}};
 /* v15.7: the app ideas of 2 Dec built in v15.6 and v15.7 are ticked (he asked not to have to see them again, 29 Nov) */
 const IDEAS_DONE_V157 = [[Date.parse("2026-12-02T00:00:00+01:00"), Date.parse("2026-12-02T23:59:59+01:00")]];
+const IDEAS_V1510 = [1798474578751, 1798476556679, 1798476684747, 1798476820308];
 const WALLSIT_20KG = [Date.parse("2026-10-04T00:00:00+02:00"), Date.parse("2026-10-05T00:00:00+02:00")];
 function migrate(st){
   if(!st.meta.lcFixed && st.logs && st.logs.lyingcurl){
@@ -1069,6 +1074,11 @@ function migrate(st){
     if(st.meta.fullUntil===undefined) st.meta.fullUntil="2027-01-17";
     (st.ideas||[]).forEach(i=>{ if(i.ts===1796370703685 && !i.done) i.done="2026-12-20"; });
     st.meta.back158 = true;
+  }
+  /* v15.10: his four app ideas of 28 Dec are built */
+  if(!st.meta.ideas1510 && (st.ideas||[]).some(i=>IDEAS_V1510.includes(i.ts))){
+    st.ideas.forEach(i=>{ if(IDEAS_V1510.includes(i.ts) && !i.done) i.done="2026-12-29"; });
+    st.meta.ideas1510 = true;
   }
   return st;
 }
@@ -1144,12 +1154,50 @@ function workSets(it){
 const REST={deadlift:180, hipthrust:150, "bstance-rdl":150, sldl:150, slrdl:120, pullup:150, rfess:120, revlunge:120, nordic:120,
   "speed-hipthrust":90, latpulldown:90, "bb-curl":120, csrow:60, lyingcurl:60, seatedcurl:60, copenhagen:60, "oh-triceps":60,
   revpecdeck:60, backext:75, invrow:90, "bayes-curl":45, pallof:45, hangraise:60, hang:45, facepull:45, wallsit:60, tke:30, "legext-tempo":60,
-  "calf-sl":60, tib:150, bound:60, boxjump:90};
+  "calf-sl":60, tib:45, bound:60, boxjump:90, "pullup-prac":60};
 function restFor(it, blk, ii){
   if(blk && blk.superset && typeof ii==="number" && ii<blk.items.length-1) return it.rest!=null ? it.rest : 0;
   if(it.rest!=null) return it.rest;
   if(REST[it.id]!=null) return REST[it.id];
   return blk && blk.main ? 150 : it.cls==="legs" ? 120 : it.cls==="core" ? 60 : 90;
+}
+/* v15.10 (his idea, 28 Dec: snappy, and right for the exercise he comes from and goes to). restFor() is the rest BETWEEN sets;
+   restAfter() is what the timer runs once a set is logged:
+   - more sets of the same lift: its own rest;
+   - superset: the walk to the partner, or the pair's rest before a new round. When only this lift has sets left (the partner
+     is done or gated off), its own rest, not the pair's;
+   - last set of a block: a transition, set by the lift that comes next. Walking and setting up is rest too, so 30 s after
+     warm-up work, 45 s to other muscles (60 s when the next lift is heavy), 60 s when a ramp or empty-bar set comes first and
+     the muscles are shared, else what the next lift takes between its own sets, 2:00 at most;
+   - nothing left, or an unlogged warm-up item next: no timer. */
+function loads(it){
+  if(it.cls==="legs" || it.grp==="hinge"){ const g=it.grp; return g==="quads" ? ["quad","post"] : g ? ["post"] : ["quad","post"]; }
+  return it.cls==="pull" || it.cls==="push" ? [it.cls] : [];
+}
+function setsLeft(it){ return Math.max(0, workSets(it)-setsIn(todayEntry(it.id)).filter(x=>!x.d).length); }
+function gatedOff(it){ const g=gateFor(it); return !!g && /^skip/i.test(g.act||""); }
+function nextUp(ctx){
+  const {d,blk,ii}=ctx, b0=d.blocks.indexOf(blk), all=[];
+  d.blocks.forEach((b,bi)=>b.items.forEach((it,i)=>all.push({it,bi,i})));
+  const open=x=>state.done[exKey(d,x.bi,x.i)]!==ymd() && !(x.it.id && (gatedOff(x.it) || !setsLeft(x.it)));
+  const after=all.filter(x=>x.bi>b0 || (x.bi===b0 && !blk.superset && x.i>ii)).find(open);
+  return after ? after.it : null;
+}
+function restAfter(ctx){
+  const {blk,it,ii}=ctx, name=x=>x.n.split(" — ")[0], own=x=>restFor({id:x.id, cls:x.cls});
+  if(blk.superset){
+    const tn=ssTurn(blk), ti=blk.items.findIndex(x=>x.id===tn);
+    const alone=!blk.items.some(x=>x.id && x.id!==it.id && x.type!=="none" && !gatedOff(x) && setsLeft(x)), mine=`${name(it)}, set ${setsIn(todayEntry(it.id)).length}`;
+    if(tn===it.id && alone) return {sec:own(it), label:mine};
+    if(ti>ii) return {sec:restFor(it,blk,ii), label:`→ ${name(blk.items[ti])}`};
+    if(ti>=0) return {sec:restFor(blk.items[blk.items.length-1], blk, blk.items.length-1), label:ti===ii ? mine : `→ ${name(blk.items[ti])}`};
+  } else if(setsLeft(it)) return {sec:restFor(it,blk,ii), label:`${name(it)}, set ${setsIn(todayEntry(it.id)).length}`};
+  const to=nextUp(ctx); if(!to || !to.id) return {sec:0, label:""};
+  const from=blk.superset ? blk.items.filter(x=>x.id && todayEntry(x.id)) : [it];
+  const light=x=>NOT_WORK.includes(x.id) && !["speed-hipthrust","boxjump","bound"].includes(x.id);
+  const shared=from.some(x=>loads(x).some(m=>loads(to).includes(m))), first=(to.ramp || to.warm) && !gateFor(to);
+  const sec = from.every(light) ? 30 : shared ? (first ? 60 : Math.min(120, own(to))) : own(to)>=120 && !first ? 60 : 45;
+  return {sec, label:`→ ${name(to)}`};
 }
 function fmtRest(sec){ return Math.floor(sec/60)+":"+String(sec%60).padStart(2,"0"); }
 /* The next set's suggestion: same load and reps as the set before it (straight sets), unless that set clearly missed the
@@ -1306,7 +1354,7 @@ function deloadAnchorTs(){
    4+ is a full session, a ticked-but-unlogged day counts half. */
 const FULL_SESSION_LIFTS=4;
 /* Warm-up, tendon and decompression work: real, but not what accumulates into a deload or a stall. */
-const NOT_WORK=["hang","tke","wallsit","legext-tempo","speed-hipthrust","facepull","bound","boxjump"];
+const NOT_WORK=["pullup-prac","hang","tke","wallsit","legext-tempo","speed-hipthrust","facepull","bound","boxjump"];
 function workingLiftsOn(d){
   let n=0; Object.keys(state.logs).forEach(id=>{ if(NOT_WORK.includes(id)) return;
     (state.logs[id]||[]).forEach(e=>{ if(ymd(new Date(e.ts))===d) n++; }); });
@@ -1350,7 +1398,7 @@ function repRange(rx){
   return {lo, hi};
 }
 const PRESS_IDS=["ohp","incline-press","chest-press","latraise","cable-latraise"];
-const NO_ADVICE=["speed-hipthrust","legext-tempo","tke","bound","hang","boxjump"];
+const NO_ADVICE=["pullup-prac","speed-hipthrust","legext-tempo","tke","bound","hang","boxjump"];
 function shoulderAmber(){ return flagCount("sh",2,14)>0; }
 /* Epley, capped at 12 reps: a 15-rep set is endurance and says little about a 1RM. Used for capacity, PRs and trends. */
 function e1rmCap(w,r){ return (w||0)*(1+Math.min(r||0,12)/30); }
@@ -1715,7 +1763,7 @@ const ALIASES={rfess:"bss split squat", ohp:"military shoulder press", tke:"term
   "walk-lunge":"walking lunge overhead plate", backext:"hyperextension lower back", hang:"dead hang decompress", facepull:"rear delt rope",
   revpecdeck:"rear delt fly", latraise:"side delt shoulder", "cable-latraise":"side delt shoulder", "oh-triceps":"arms",
   "bb-curl":"biceps arms", "db-curl":"biceps arms", pallof:"anti rotation core", copenhagen:"adductor groin side plank core",
-  hangraise:"abs core", wallsit:"isometric quad knee", bound:"plyo jump", pullup:"chin", latpulldown:"lats"};
+  hangraise:"abs core", wallsit:"isometric quad knee", bound:"plyo jump", pullup:"chin", "pullup-prac":"chin", latpulldown:"lats"};
 function norm(x){ return String(x||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim(); }
 function catalog(){
   const out=[], seen={};
@@ -1819,10 +1867,10 @@ function leadCount(days){
   const since=[dateShift(days-1), LEAD_FROM].sort().pop(), ds=sessionDates().filter(d=>d>=since && LEAD[state.sessions[d]]);
   return {done:ds.filter(d=>LEAD[state.sessions[d]].some(id=>(state.logs[id]||[]).some(e=>ymd(new Date(e.ts))===d))).length, of:ds.length};
 }
-/* Pull-up practice (3×3 easy on the six non-vertical sessions; 2×3 until 17 Nov 2026) is ticked, not logged; v12 records the tick dates. */
+/* Pull-up practice (3×3 easy on the six non-vertical sessions; 2×3 until 17 Nov 2026) was ticked until 28 Dec 2026 (state.prac) and is logged as sets since v15.10; either counts. */
 function pracCount(days){
   const since=[dateShift(days-1), state.meta.pracSince||"0"].sort().pop(), ds=sessionDates().filter(d=>d>=since && state.sessions[d]!=="upper-vert");
-  return {done:ds.filter(d=>(state.prac||{})[d]).length, of:ds.length};
+  return {done:ds.filter(d=>(state.prac||{})[d] || (state.logs["pullup-prac"]||[]).some(e=>ymd(new Date(e.ts))===d)).length, of:ds.length};
 }
 
 /* =====================================================================
@@ -2771,7 +2819,7 @@ function exerciseHtml(d,blk,bi,it,ii,from){
 }
 
 function prBadge(it){
-  if(!it.id) return "";
+  if(!it.id || it.practice) return "";
   const b=bestEntry(it.id), t=todayEntry(it.id);
   if(b && t && metric(it.id,t)>=b.m && (state.logs[it.id]||[]).length>1) return `<span class="prbadge">PR</span>`;
   return "";
@@ -2834,11 +2882,11 @@ function logSet(id, set, key, rest, n){
   markSessionToday(PROGRAM[curWeek].days[curDay].id, isWork(it)?1:0);
   if(key && te.sets.length>=n) state.done[key]=ymd();
   save();
-  if(rest>0 && !(dropFor(it, gateFor(it)) && te.sets.length===n)){        /* v15.3: n = work sets; straight into the drop set, no timer */
-    const nxt = ctx && ctx.blk.superset && ctx.ii<ctx.blk.items.length-1 ? ctx.blk.items[ctx.ii+1] : null;
-    startTimer(rest, nxt ? `→ ${nxt.n.split(" — ")[0]}` : `${(it.n||id).split(" — ")[0]}, set ${te.sets.length}`);
-  }
-  const isPr = prevBest && metric(id,te)>prevBest.m;
+  if(!(dropFor(it, gateFor(it)) && te.sets.length===n)){        /* v15.3: n = work sets; straight into the drop set, no timer */
+    const inDay=ctx && ctx.blk.items, ra=inDay ? restAfter(ctx) : {sec:rest, label:`${(it.n||id).split(" — ")[0]}, set ${te.sets.length}`};
+    if(ra.sec>0) startTimer(ra.sec, ra.label); else stopTimer();
+  } else stopTimer();
+  const isPr = !it.practice && prevBest && metric(id,te)>prevBest.m;
   renderDayTabs(); renderDay(); renderStrip();
   if(isPr && navigator.vibrate) navigator.vibrate([60,40,60]);
   if(isPr){ const card=document.querySelector(`.ex[data-card="${id}"]`); if(card) card.classList.add("pr-flash"); }
@@ -2966,8 +3014,13 @@ function bindTimer(){
   if(sel) sel.onchange=()=>startTimer(parseInt(sel.value,10), "");
   const go=document.getElementById("timerGo"); if(go && sel) go.onclick=()=>startTimer(parseInt(sel.value,10));
   const stop=document.getElementById("timerStop");
-  if(stop) stop.onclick=()=>{ clearInterval(timerId); timerId=null;
-    if(disp){disp.textContent="—";disp.classList.remove("run");} };
+  if(stop) stop.onclick=stopTimer;
+}
+/* v15.10: also when a set needs no rest after it, so an older countdown does not run on into the partner or the drop set */
+function stopTimer(){
+  const disp=document.getElementById("timerDisp"), lab=document.getElementById("timerFor");
+  clearInterval(timerId); timerId=null; if(lab) lab.textContent="";
+  if(disp){ disp.textContent="—"; disp.classList.remove("run"); }
 }
 function startTimer(sec, label){
   const disp=document.getElementById("timerDisp"), sel=document.getElementById("restSel"), lab=document.getElementById("timerFor");
@@ -2990,6 +3043,8 @@ function startTimer(sec, label){
    page asks for the "ambient" audio session first (mixes with music; follows the silent switch; Safari 16.4+), and each
    beep closes its context when it has played. His answer the same day: the music already stopped when he opened the app
    (a context left open by an earlier beep comes back with the page), so the page asks for "ambient" at load too. */
+/* v15.10 (his idea, 28 Dec: he only ever zoomed by mistake). iOS may ignore the viewport's zoom limit, so the pinch is refused here too. */
+["gesturestart","gesturechange"].forEach(n=>document.addEventListener(n, e=>e.preventDefault(), {passive:false}));
 try{ if(typeof navigator!=="undefined" && navigator.audioSession) navigator.audioSession.type="ambient"; }catch(e){}
 function beep(){
   try{
@@ -3681,7 +3736,7 @@ function merge3(lm, rm, bm, resolve){
   });
   return out;
 }
-const META_MAX=["lastBackup","lastCheckin","lastDeload"], META_FLAG=["lcFixed","calfSl","ohtOne","wsKg","wlMoved","scBi","halfFix","ideas157","back158"];
+const META_MAX=["lastBackup","lastCheckin","lastDeload"], META_FLAG=["lcFixed","calfSl","ohtOne","wsKg","wlMoved","scBi","halfFix","ideas157","back158","ideas1510"];
 function mergeState(L, R, B){
   if(!R || typeof R!=="object") return L;
   const prep=x=>x?normalize(JSON.parse(JSON.stringify(x))):null;
