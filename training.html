@@ -571,7 +571,7 @@
   <button id="tab-more"><svg viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="18.5" cy="12" r="1.2"/></svg>More<span id="moreDot" class="hidden dot"></span></button>
 </nav>
 
-<footer>Training · 29 Dec 2026 · app v15.11</footer>
+<footer>Training · 29 Dec 2026 · app v16</footer>
 
 <script>
 "use strict";
@@ -655,7 +655,7 @@ const TIB = {id:"tib", n:"Tibialis raise", rx:"2×15–20", type:"reps", start:{
 const BOXJUMP = {id:"boxjump", n:"Box jump (step down)", rx:"3×3 · max intent", type:"reps", start:{r:3}, cls:"legs", rest:90,
   lv:{lbl:"Box", opts:[["40","40 cm"],["50","50 cm"],["60","60 cm"],["75","75 cm"]]},
   gate:{k:"knee",lvl:2,act:"Skip. The hip thrust alone today."},
-  how:"About a minute after each hip-thrust set: three jumps onto a box, each one a full reset, as high and fast as you can, landing softly in a half squat. Step down, never jump down. Pick the height you land on in a half squat, not a deep one: a higher box that you can only reach by tucking the knees measures hip flexibility, not jump. No box free: skip it, the hip thrust is the lift.",
+  how:"About 45 seconds after each hip-thrust set (your note, 29 Dec: the two stand side by side): three jumps onto a box, each one a full reset, as high and fast as you can, landing softly in a half squat. Step down, never jump down. Pick the height you land on in a half squat, not a deep one: a higher box that you can only reach by tucking the knees measures hip flexibility, not jump. No box free: skip it, the hip thrust is the lift.",
   cue:"Arms back, then throw them up. Land quiet, knees over toes."};
 /* v15.1 (28 Nov 2026, his call after the body-composition talk): more muscle from the same 3–4 sessions. Three levers,
    in his order: (1) more sets in the same minutes: the upper days run as tri-sets at one station (bench: row, press,
@@ -681,12 +681,17 @@ const BAYESCURL = {id:"bayes-curl", n:"Cable curl, arm behind the body — one a
   how:"Same low pulley and D-handle as the laterals and triceps: face away from the stack, step forward until the arm hangs slightly behind the body, curl without letting the elbow drift forward. The arm behind the body stretches the long head of the biceps under load, the position it grows best in. kg = the stack for one arm. Your second biceps exposure of the week, next to Wednesday's barbell curl.",
   cue:"Elbow stays back by the ribs; full stretch at the bottom, squeeze at the top."};
 /* v15.3 (his note, 29 Nov: "2.5 minutes of waiting while doing pull-ups seems really long ... back extensions? They are
-   right next to it"): the back extension rides in the pull-up rests. No shared muscle and no grip, so the pull-ups lose
-   nothing, and the low back, his canary, gets a second dose a week at no extra minutes. Two sets, one in each rest. */
-const BACKEXT_V = {id:"backext", n:"45° back extension", rx:"2×12–15", type:"wradd", bwf:0.5, st:5, start:{w:5,r:12}, cls:"core", grp:"hinge", rest:105,
-  gate:{k:"lb",lvl:2,act:"Bodyweight only, 2×15, short of full extension."},
-  how:"In the pull-up rests (your idea, 29 Nov): a pull-up set, straight to the bench for one set of back extensions, then the timer, then the next pull-up set. Two sets, one in each rest; the third pull-up set has none. Nothing is shared with the pull-up, so it costs the pull-ups nothing, and the low back gets its second dose of the week. Same lift and history as on the posterior day: kg = plate at the chest.",
-  cue:"Long spine, glutes to rise. Easy breathing: the next pull-up set is the priority."};
+   right next to it"): the low back rides in the pull-up rests. No shared muscle and no grip, so the pull-ups lose nothing,
+   and the low back, his canary, gets a second dose a week at no extra minutes. Two sets, one in each rest.
+   v16 (his idea, 29 Dec): the reverse hyper takes this slot; the 45° back extension stays on the posterior day. */
+const REVHYPER = {id:"revhyper", n:"Reverse hyper", rx:"2×12–15", type:"wradd", bwf:0.35, st:2, start:{w:0,r:12}, cls:"core", grp:"hinge", rest:105,
+  gate:{k:"lb",lvl:2,act:"Bodyweight, 2×10, small range and no swing. Leave it out if it pinches."},
+  how:"Your idea, 29 Dec: the back extension turned round. The trunk lies still and the legs move, so glutes, hamstrings and low back work with almost no load pressing on the spine. " +
+    "Where, best first: (1) a reverse hyper machine: a high pad to lie on, handles in front, a strap or roller for the ankles on a swinging arm underneath. (2) A flat bench: lie face down lengthwise, hip crease at the end, hands round the bench; the bench is low, so start with the knees bent and straighten them as the legs rise. (3) A chest-high box or a horizontal back extension bench from the other side. The 45° bench turned round is awkward, head down: last choice. " +
+    "Each rep: brace, squeeze the glutes, lift the legs to one straight line with the body, hold 1 s, take 3 s down. Stop lowering just before the low back starts to round. " +
+    "You should feel glutes and hamstrings first and the low back second. Only the low back? Lift less high and squeeze the glutes before the legs move. A pull on one side: stop. " +
+    "One set in each of the first two pull-up rests. 2×15 clean at bodyweight, then a light dumbbell between the feet (kg = the dumbbell, 0 = bodyweight). Short on time? Leave these out first: the press and the curl matter more.",
+  cue:"Glutes lift the legs. Stop at a straight line, no swing, 3 s down."};
 /* v15.3: the calves ride in the split-squat rests (his 19 Nov idea: easy work as a superset with a main lift). Same DB and
    the same corner of the gym, almost no overlap; below the line they rarely happened. Last set to failure, then a drop. */
 const CALF = {id:"calf-sl", n:"Single-leg calf raise — per foot", rx:"3×10–12 / foot · last set to failure + drop set", type:"wr", st:2.5, start:{w:17.5,r:10}, r:true, cls:"legs", rest:75, drop:true,
@@ -774,24 +779,24 @@ A:{days:[
     ]},
 
   { id:"upper-vert", day:"Upper · vertical", focus:"Hip thrust lead · vertical pull + press", sport:"Best: Wed morning. Hip thrusts are concentric, so a game tonight costs nothing · missed: Thu, Fri or the weekend",
-    note:"Hip thrust with box jumps opens (the jump lift), then pull-ups with back extensions in their rests, the barbell pair and the pulldown. The last exercise for each muscle ends in a drop set: press, curl, pulldown. ~50 min by the timers, ~15 of it the hip-thrust block; the line under the progress bar says when you will be done.",
+    note:"Hip thrust with box jumps opens (the jump lift), then pull-ups with reverse hypers in their rests, the barbell pair and the pulldown. The last exercise for each muscle ends in a drop set: press, curl, pulldown. ~50 min by the timers, ~15 of it the hip-thrust block; the line under the progress bar says when you will be done.",
     blocks:[
       {label:"Warm-up", items:[
         HANG,
         CUFF,
         FACEPULL]},
       {label:"Leg lead", superset:true, items:[
-        {id:"hipthrust", n:"Hip thrust", rx:"3×6–8 · RIR 2", type:"wr", st:2.5, start:{w:60,r:6}, cls:"legs", grp:"hips", ramp:true, rest:60,
+        {id:"hipthrust", n:"Hip thrust", rx:"3×6–8 · RIR 2", type:"wr", st:2.5, start:{w:60,r:6}, cls:"legs", grp:"hips", ramp:true, rest:45,
          gate:{k:"lb",lvl:2,act:"Drop to ~60% for 2 sets, or skip entirely if bracing hurts. Glute bridges bodyweight are always safe."},
          how:"Upper back on a bench, bar across the hips, feet flat under the knees; drive to a flat tabletop. One ramp set (~60% × 5), then three work sets with three box jumps in each rest: ten minutes, and the one lift that most directly buys jump height. Concentric and glute-dominant, so it costs an evening of volleyball nothing.",
          cue:"Chin tucked, ribs down — push the floor away, 1 s squeeze."},
         BOXJUMP]},
-      {label:"Pull-ups + back extension · superset", main:true, superset:true, items:[
+      {label:"Pull-ups + reverse hyper · superset", main:true, superset:true, items:[
         {id:"pullup", n:"Pull-up", rx:"3×5–8 · RIR 1", type:"wradd", st:2.5, start:{w:0,r:5}, cls:"pull",
          gate:{k:"sh",lvl:2,act:"Neutral-grip or assisted only, and stop at the first pinch. Skip if the hang hurts."},
-         how:"Full hang to chin over the bar, 2–3 min between pull-up sets with a set of back extensions in each rest. Log your FIRST set: it's the one that tracks strength. Reps climb to 8 on that first set before any weight goes on; then +2.5 kg on a belt and back to 5. Adding weight at 5–6 reps would cut you to 2–3 reps a set — less practice, not more strength. kg = added load (0 = bodyweight, negative = assistance).",
+         how:"Full hang to chin over the bar, 2–3 min between pull-up sets with a set of reverse hypers in the first two rests. Log your FIRST set: it's the one that tracks strength. Reps climb to 8 on that first set before any weight goes on; then +2.5 kg on a belt and back to 5. Adding weight at 5–6 reps would cut you to 2–3 reps a set — less practice, not more strength. kg = added load (0 = bodyweight, negative = assistance).",
          cue:"Set the shoulder blades down first, then pull the chest to the bar."},
-        BACKEXT_V]},
+        REVHYPER]},
       {label:"Press + curl, two bars · superset", superset:true, items:[
         {id:"ohp", n:"Overhead press (barbell)", rx:"3×6–8 · RIR 1, last set to failure + drop set", type:"wr", st:2.5, start:{w:25,r:6}, cls:"push", drop:true, bar:20, warm:{w:20,r:10},
          gate:{k:"sh",lvl:2,act:"No overhead pressing today. Add a set of face-pulls instead — pulling is the treatment."},
@@ -876,24 +881,24 @@ B:{days:[
     ]},
 
   { id:"upper-vert", day:"Upper · vertical", focus:"Hip thrust lead · vertical pull + press", sport:"Best: Wed morning. Hip thrusts are concentric, so a game tonight costs nothing · missed: Thu, Fri or the weekend",
-    note:"Variant week, same rep ranges as week A. Hip thrust opens, then slow-lowering pull-ups with back extensions in their rests, the barbell pair and the pulldown; press, curl and pulldown each end in a drop set. ~40 min.",
+    note:"Variant week, same rep ranges as week A. Hip thrust opens, then slow-lowering pull-ups with reverse hypers in their rests, the barbell pair and the pulldown; press, curl and pulldown each end in a drop set. ~40 min.",
     blocks:[
       {label:"Warm-up", items:[
         HANG,
         CUFF,
         FACEPULL]},
       {label:"Leg lead", superset:true, items:[
-        {id:"hipthrust", n:"Hip thrust", rx:"3×6–8 · RIR 2", type:"wr", st:2.5, start:{w:60,r:6}, cls:"legs", grp:"hips", ramp:true, rest:60,
+        {id:"hipthrust", n:"Hip thrust", rx:"3×6–8 · RIR 2", type:"wr", st:2.5, start:{w:60,r:6}, cls:"legs", grp:"hips", ramp:true, rest:45,
          gate:{k:"lb",lvl:2,act:"~60% for 2 sets, or bodyweight glute bridges."},
          how:"Same lift and rep range as week A (one strength zone since 22 Nov 2026, his call); the B week varies the rest of the day. One ramp set, three work sets with box jumps in the rests, ten minutes.",
          cue:"1 s squeeze at the top, ribs down."},
         BOXJUMP]},
-      {label:"Pull-ups + back extension · superset", main:true, superset:true, items:[
+      {label:"Pull-ups + reverse hyper · superset", main:true, superset:true, items:[
         {id:"pullup", n:"Pull-up — slow lowering", rx:"3×5–8 · 3 s down · RIR 1", type:"wradd", st:2.5, start:{w:0,r:5}, cls:"pull",
          gate:{k:"sh",lvl:2,act:"Neutral grip or assisted, stop at the first pinch."},
          how:"Same lift, 3 s on the way down every rep — more time under tension at long lat lengths, the B-week variant. Expect a rep or two fewer than week A. Log the first set. kg = added load (0 = bodyweight, negative = assistance).",
          cue:"Blades down first, pull, then lower for a slow three."},
-        BACKEXT_V]},
+        REVHYPER]},
       {label:"Press + curl, two bars · superset", superset:true, items:[
         {id:"ohp", n:"Overhead press (barbell)", rx:"3×6–8 · RIR 1, last set to failure + drop set", type:"wr", st:2.5, start:{w:25,r:6}, cls:"push", drop:true, bar:20, warm:{w:20,r:10},
          gate:{k:"sh",lvl:2,act:"No pressing. Extra face-pulls instead."},
@@ -973,10 +978,10 @@ Object.keys(RETIRED).forEach(k => { if(!EXMETA[k]) EXMETA[k] = RETIRED[k]; });
    State
 ===================================================================== */
 const STORE_KEY = "mikkel_training_v2";
-const APP_VER = "v15.11";
+const APP_VER = "v16";
 
 function blankState(){
-  return {logs:{}, bw:[], done:{}, notesArr:[], ready:{}, sessions:{}, acts:[], extra:{}, prac:{}, off:[], ideas:[],
+  return {logs:{}, bw:[], done:{}, notesArr:[], ready:{}, sessions:{}, acts:[], extra:{}, prac:{}, off:[], ideas:[], weeks:{}, free:{},
           meta:{lastBackup:null, lastCheckin:null, lastDeload:null, deloadUntil:null,
                 blockStart:BLOCK_START, app:APP_VER}, ui:{}};
 }
@@ -987,7 +992,8 @@ function normalize(s){
           meta:Object.assign(b.meta, s.meta||{}), ui:s.ui||{}, legacy:s.legacy,
           acts:Array.isArray(s.acts)?s.acts:b.acts, extra:(s.extra&&typeof s.extra==="object")?s.extra:b.extra,
           prac:(s.prac&&typeof s.prac==="object")?s.prac:b.prac, off:Array.isArray(s.off)?s.off:b.off,
-          ideas:Array.isArray(s.ideas)?s.ideas:b.ideas};
+          ideas:Array.isArray(s.ideas)?s.ideas:b.ideas,
+          weeks:(s.weeks&&typeof s.weeks==="object")?s.weeks:b.weeks, free:(s.free&&typeof s.free==="object")?s.free:b.free};
   return migrate(st);
 }
 /* One-time repair: lying curls were logged as doubled ("two-legged") numbers
@@ -1877,15 +1883,193 @@ function dose(days){
   return out;
 }
 /* v13: did the leg lead actually open the upper sessions? Counted from the v12 install (4 Nov 2026). */
-const LEAD={"upper-vert":["hipthrust"], "upper-horiz":["lyingcurl","seatedcurl"]}, LEAD_FROM="2026-11-04";
+const LEAD_SWAP=["rfess","revlunge","legext-tempo"];   /* v16: the lead on a day after a leg day */
+const LEAD={"upper-vert":["hipthrust"].concat(LEAD_SWAP), "upper-horiz":["lyingcurl","seatedcurl"].concat(LEAD_SWAP)}, LEAD_FROM="2026-11-04";
 function leadCount(days){
-  const since=[dateShift(days-1), LEAD_FROM].sort().pop(), ds=sessionDates().filter(d=>d>=since && LEAD[state.sessions[d]]);
+  const since=[dateShift(days-1), LEAD_FROM].sort().pop(), ds=sessionDates().filter(d=>d>=since && LEAD[state.sessions[d]] && swapsFor(state.sessions[d],d).indexOf("lead:rest")<0);
   return {done:ds.filter(d=>LEAD[state.sessions[d]].some(id=>(state.logs[id]||[]).some(e=>ymd(new Date(e.ts))===d))).length, of:ds.length};
 }
 /* Pull-up practice (3×3 easy on the six non-vertical sessions; 2×3 until 17 Nov 2026) was ticked until 28 Dec 2026 (state.prac) and is logged as sets since v15.10; either counts. */
 function pracCount(days){
   const since=[dateShift(days-1), state.meta.pracSince||"0"].sort().pop(), ds=sessionDates().filter(d=>d>=since && state.sessions[d]!=="upper-vert");
   return {done:ds.filter(d=>(state.prac||{})[d] || (state.logs["pullup-prac"]||[]).some(e=>ymd(new Date(e.ts))===d)).length, of:ds.length};
+}
+
+/* =====================================================================
+   v16 (2 Jan 2027, his ask): back to back. On 29 Dec he trained the day after Lower · posterior and found the hip thrust
+   and the back extension again on the vertical day, and the leg curls on the horizontal one; the low back got more than it
+   should. The four sessions stay. What changes is the day after: swapsFor() reads what he LOGGED yesterday (not the plan)
+   and only the cards that load the same muscles again are swapped, for work the other day did not do.
+     upper day, its leg lead was loaded yesterday → a quad lead: split squat or lunge with calves when there is no court
+       today and no volleyball tomorrow, else the light leg extension and calves, which cost a game nothing. Quads
+       otherwise live on Lower · strength alone. After a strength day: no leg lead, the legs rest.
+     vertical, low back loaded yesterday → tib raises in the pull-up rests, not reverse hypers.
+     upper after upper → nothing: both run as written, drop sets included (his call, 2 Jan: not too hard an overlap).
+     posterior after hip thrusts, curls or back work → that block rests or makes room for calves or core.
+     strength after curls → two sets of Nordics; after a quad lead → no split squat.
+   The two leg days share hamstrings and back by design, so nothing can be swapped there: legClash() says so on the
+   session, and both planners keep a day between them. Blocks keep their index (ticks are keyed by it): a block that
+   rests stays in the list with no items. "Do the usual session" turns it off for the day, until something is logged.
+===================================================================== */
+let SWAP_FROM="2027-01-02";   /* let: the suite moves it to replay 29 Dec */
+const LOAD={hipthrust:["hips"], "speed-hipthrust":["hips"], slrdl:["hams","back"], sldl:["hams","back"], "bstance-rdl":["hams","back"],
+  lyingcurl:["hams","curl"], seatedcurl:["hams","curl"], "seatedcurl-sl":["hams","curl"], nordic:["hams"], deadlift:["hams","back"], "trapbar-dl":["hams","back"], "sumo-dl":["hams","back"],
+  backext:["back"], revhyper:["back"], rfess:["quads"], revlunge:["quads"], "walk-lunge":["quads"]};
+function loadOf(ids){ const o={hips:0,hams:0,curl:0,back:0,quads:0}; ids.forEach(id=>(LOAD[id]||[]).forEach(g=>o[g]++)); return o; }
+function idsOn(dstr){ const a=new Date(dstr+"T00:00").getTime(), b=new Date(dateShift(-1,dstr)+"T00:00").getTime();
+  return Object.keys(state.logs).filter(id=>(state.logs[id]||[]).some(e=>e.ts>=a && e.ts<b)); }
+/* sim: the sessions a plan assumes (planCard); a day without logs then counts as that session's cards above the line */
+function loadOn(dstr, sim){
+  let ids=idsOn(dstr);
+  if(!ids.length && sim && sim[dstr]){ const d=PROGRAM[weekOn(dstr)].days.find(x=>x.id===sim[dstr]); if(d) ids=[].concat(...d.blocks.filter(b=>!b.opt).map(b=>b.items.map(i=>i.id))).filter(Boolean); }
+  return loadOf(ids);
+}
+var USUAL_KEY="mikkel_training_usual";
+function usualOn(dstr){ try{ return dstr===ymd() && localStorage.getItem(USUAL_KEY)===dstr; }catch(e){ return false; } }
+function courtSoon(dstr){
+  const x=weekDay(dstr), today=x ? (x.sport||[]).some(p=>/volley|padel|squash|tennis|badminton/.test(p.kind)) : !!sportLabelOn(dstr);
+  return today || actsBetween(dstr,dstr).some(isCourt) || volleyDay(dateShift(-1,dstr));
+}
+function legClash(id, dstr, sim){ if(dstr<SWAP_FROM || id.indexOf("lower")!==0) return false; const L=loadOn(dateShift(1,dstr),sim); return !!(L.hams && L.back); }
+function swapsFor(id, dstr, sim){
+  if(dstr<SWAP_FROM || usualOn(dstr)) return [];
+  const L=loadOn(dateShift(1,dstr),sim), s=[], now=dstr===ymd();
+  if(UPPER_IDS.indexOf(id)>=0){
+    if(id==="upper-vert" ? L.hips || (L.quads && L.back) : L.hams){
+      /* once a lead is logged today it stays, whatever the calendar says later */
+      const squat = now && (todayEntry("rfess")||todayEntry("revlunge")) ? true : now && todayEntry("legext-tempo") ? false : !courtSoon(dstr);
+      s.push(L.quads ? "lead:rest" : squat ? "lead:squat" : "lead:ext");
+    }
+    if(id==="upper-vert" && L.back) s.push("back");
+  } else if(!(L.hams && L.back)){
+    if(id==="lower-power"){ if(L.hips) s.push("power"); if(L.curl) s.push("curl"); if(L.back) s.push("backext"); }
+    else { if(L.curl) s.push("nordic"); if(L.quads) s.push("squat"); }
+  }
+  return s;
+}
+const SWAP_TXT={"lead:squat":"LIFT with calves leads", "lead:ext":"light leg extension and calves lead, nothing a game would feel", "lead:rest":"no leg lead, the legs rest",
+  back:"tib raises in the pull-up rests, the low back rests",
+  power:"no speed thrusts, the hips rest", curl:"calves instead of leg curls", backext:"core instead of back extensions", nordic:"two sets of Nordics, not three", squat:"no split squat, the quads rest"};
+const swapCache={};
+/* The session as he sees it on dstr. No swap: the PROGRAM object itself. Cached, so every caller holds the same blocks. */
+function dayOf(wk, id, dstr, sim){
+  const base=PROGRAM[wk].days.find(d=>d.id===id); if(!base) return null;
+  const sw=swapsFor(id, dstr||ymd(), sim); if(!sw.length) return base;
+  const key=wk+"|"+id+"|"+sw.join(); if(swapCache[key]) return swapCache[key];
+  const has=k=>sw.indexOf(k)>=0, find=(w,x)=>[].concat(...PROGRAM[w].days.map(d=>[].concat(...d.blocks.map(b=>b.items)))).find(i=>i.id===x);
+  const calf=Object.assign({}, CALF, {rx:"3×10–12 / foot · RIR 2", drop:false,
+    how:"One foot at a time on a step, DB in the working-side hand, other hand on something solid; log the DB for ONE foot. Full range, pause in the stretch. It stands in for work you did yesterday, so it stops two reps short of failure."});
+  const rest=b=>({label:b.label, items:[]}), with_=(b,x)=>b.items.some(i=>i.id===x);
+  const blocks=base.blocks.map(b=>{
+    let n=b;
+    if(b.label==="Leg lead"){
+      if(has("lead:rest")) return rest(b);
+      if(has("lead:squat")){ const q=PROGRAM[wk].days.find(d=>d.id==="lower-strength").blocks.find(x=>with_(x,"rfess")||with_(x,"revlunge")); return {label:"Leg lead · quads and calves", superset:true, items:q.items}; }
+      if(has("lead:ext")) return {label:"Leg lead · light quads, then calves", items:[Object.assign({}, find("B","legext-tempo"), {lead:true}), calf]};
+    }
+    if(has("back") && with_(b,"revhyper")) n={label:"Pull-ups + tib raise · superset", main:b.main, superset:true, items:b.items.map(i=>i.id==="revhyper" ? Object.assign({}, TIB, {rest:105,
+      how:"In the first two pull-up rests. Back against a wall or an upright, heels about a foot out, lift the toes toward the shins. Shins only: your low back worked yesterday."}) : i)};
+    if(has("power") && with_(b,"speed-hipthrust")) return rest(b);
+    if(has("curl") && b.items.some(i=>i.id==="lyingcurl"||i.id==="seatedcurl")) return {label:"Accessory", items:[calf]};
+    if(has("backext")){
+      if(with_(b,"hangraise")) return {label:"Core", items:b.items.filter(i=>i.id!=="backext")};
+      if(with_(b,"backext")) return {label:"Core", items:[find("A","pallof")]};
+      if(with_(b,"pallof")) return rest(b);
+    }
+    if(has("nordic") && with_(b,"nordic")) return {label:b.label, items:[Object.assign({}, NORDIC, {rx:NORDIC.rx.replace("3×","2×")})]};
+    if(has("squat") && (with_(b,"rfess")||with_(b,"revlunge"))) return rest(b);
+    return n;
+  });
+  const lead=sw.find(x=>/^lead/.test(x));
+  return swapCache[key]=Object.assign({}, base, {blocks, note:"", sport:lead?"":base.sport, focus: lead ? base.focus.replace(/^(Hip thrust|Hamstring) lead/, lead==="lead:rest" ? "No leg lead" : "Quad lead") : base.focus});
+}
+function curDayObj(){ return dayOf(curWeek, PROGRAM[curWeek].days[curDay].id); }
+/* The line on top of the session: what was yesterday, what moved, and the way out. */
+function swapHtml(d){
+  const t=ymd(), y=state.sessions[dateShift(1,t)], who=CORE.indexOf(y)>=0 ? nameOf(y) : "Yesterday's session";
+  if(legClash(d.id,t)){
+    const b=offRank(t, state.sessions).list.find(x=>UPPER_IDS.indexOf(x.id)>=0);
+    return `<p class="gate swapline"><b>${who} was yesterday →</b> this session loads the same hamstrings and low back. ${b?`${nameOf(b.id)} is the better one today`:"An upper day is the better one today"}, or give it one more day.</p>`;
+  }
+  const sw=swapsFor(d.id,t);
+  if(sw.length) return `<p class="note swapline"><b>${who} was yesterday, so:</b> ${sw.map(x=>SWAP_TXT[x]).join("; ").replace("LIFT", curWeek==="A"?"Bulgarian split squat":"reverse lunge")}.${sessionStarted(d)?"":` <button class="linkbtn" data-usual="1">Do the usual session</button>`}</p>`;
+  if(usualOn(t) && !sessionStarted(d)) return `<p class="note swapline">The usual session, by your choice. <button class="linkbtn" data-usual="0">Adapt it to yesterday</button></p>`;
+  return "";
+}
+
+/* =====================================================================
+   v16 (2 Jan 2027, his ask): standard week or off week. Standard = he works Monday to Friday; then the standing sport
+   week holds and the sessions are planned for the week. Off week (Christmas, holidays, vacation) = nothing about the
+   week can be taken for granted, so the app picks one session a day from what he did last, what matters most and what
+   the calendar does know. week.json has his work hours per day (null = no work), so the calendar decides: two or more
+   weekdays without work make an off week; a single public holiday does not. Days already past leave week.json, so free
+   weekdays are remembered in state.free. His own choice (status strip) is state.weeks[monday] = "off" | "std" and wins.
+===================================================================== */
+let WEEKTYPE_FROM="2027-01-02";
+const FREE_DAYS_OFF=2;
+function freeDay(dstr){
+  const dw=new Date(dstr+"T12:00").getDay(); if(dw===0||dw===6||dstr<WEEKTYPE_FROM) return false;
+  if((state.weeks||{})[ymd(mondayOf(dstr))]==="off") return true;
+  const x=weekDay(dstr); return x && x.work!==undefined ? x.work===null : !!(state.free||{})[dstr];
+}
+function weekKind(dstr){
+  const mon=ymd(mondayOf(dstr)), own=(state.weeks||{})[mon];
+  if(dateShift(-6,mon)<WEEKTYPE_FROM) return {off:false, by:"", mon, free:[]};
+  const free=[0,1,2,3,4].map(i=>dateShift(-i,mon)).filter(freeDay);
+  return own ? {off:own==="off", by:"you", mon, free} : {off:free.length>=FREE_DAYS_OFF, by:free.length?"calendar":"", mon, free};
+}
+function rememberFree(){
+  if(!weekState().ok) return;
+  const f=Object.assign({}, state.free), cut=dateShift(28);
+  weekFile.days.forEach(x=>{ const dw=new Date(x.date+"T12:00").getDay(); if(dw===0||dw===6||x.date<WEEKTYPE_FROM||x.work===undefined) return; if(x.work===null) f[x.date]=1; else delete f[x.date]; });
+  Object.keys(f).forEach(d=>{ if(d<cut) delete f[d]; });
+  if(canon(f)!==canon(state.free||{})){ state.free=f; save(); }
+}
+/* Today in an off week he can judge a full calendar himself (29 Dec: no window left, and he trained at 15:30). Only the
+   sport rules keep a session off then: room between now and 22:00 that clears the day's sport, whatever else is in it. */
+function fitLoose(id, dstr){
+  const x=weekDay(dstr); if(!x || dstr!==ymd() || fitOn(id,dstr)!==null) return true;
+  const keep={windows:x.windows, busy:x.busy, workouts:x.workouts, work:x.work};
+  Object.assign(x, {windows:[{start:toHHMM(Math.min(nowMin(),1439)), end:"22:00"}].filter(w=>w.start<w.end), busy:[], workouts:[], work:{}});
+  try{ return fitOn(id,dstr,true)!==null; } finally{ Object.assign(x, keep); }
+}
+/* A trip logged ahead (Away): the days before it are the last gym days, so they are used */
+function awaySoon(dstr){ return dstr<WEEKTYPE_FROM ? null : (state.off||[]).find(o=>o.kind==="away" && o.from>dstr && dayDiff(dstr,o.from)<=4) || null; }
+/* One day, all four sessions ranked. Priority is his (2 Jan: legs, posterior chain, pull, push) plus half a point per day
+   since the session was last done, 21 at most, so what has waited longest rises. sess = date → session, real or assumed. */
+const OFF_PRIO={"lower-strength":6, "lower-power":4, "upper-vert":3.5, "upper-horiz":2};
+function offRank(d, sess){
+  const last=id=>Object.keys(sess).filter(x=>x<d && sess[x]===id).sort().pop()||null, gap=id=>{ const l=last(id); return l?dayDiff(l,d):999; };
+  const prev=sess[dateShift(1,d)], list=[], out=[], away=awaySoon(d);
+  CORE.forEach(id=>{
+    const g=gap(id), no=why=>out.push({id, why});
+    if(g<3) return no(g===1?"it was yesterday":`it was ${g} days ago`);
+    if(id==="lower-power" && gap("lower-strength")<3) return no(`${nameOf("lower-strength")} was ${gap("lower-strength")===1?"yesterday":"2 days ago"}`);
+    if(id==="lower-strength" && gap("lower-power")<2) return no(`${nameOf("lower-power")} was yesterday`);
+    if(fitOn(id,d)===null && !(d===ymd() && fitLoose(id,d))) return no(d===ymd() ? "no room around the sport today" : "no room in the calendar");
+    let s=OFF_PRIO[id]+Math.min(g,21)/2;
+    if(id==="lower-strength" && volleyDay(dateShift(-1,d))) s-=5;
+    if(id.indexOf("lower")===0 && heavyCourt(dateShift(1,d))) s-= id==="lower-strength"?4:1;
+    if(UPPER_IDS.indexOf(id)>=0 && UPPER_IDS.indexOf(prev)>=0) s-=4;
+    if(id==="lower-power" && prev==="upper-horiz") s-=1.5;
+    list.push({id, s, g});
+  });
+  list.sort((a,b)=>b.s-a.s);
+  const on=n=>{ let k=0; for(let i=1;i<=n;i++) if(CORE.indexOf(sess[dateShift(i,d)])>=0) k++; return k; };
+  const rest = away ? "" : on(3)===3 ? "three days in a row" : on(6)>=4 ? "four sessions in six days" : "";
+  return {list, out, rest, away};
+}
+function offSuggestion(){
+  const t=ymd(), done=CORE.indexOf(state.sessions[t])>=0 ? state.sessions[t] : null, sport=sportLabelOn(t), sp=sport?` (${sport} today)`:"";
+  const r=offRank(t, state.sessions), a=r.list[0], b=r.list[1], tomorrow=dateShift(-1,t);
+  const away=r.away ? ` Away from ${fmtD(r.away.from)}: ${dayDiff(t,r.away.from)===1?"today is the last gym day":dayDiff(t,r.away.from)+" gym days left"}, so they are all used.` : "";
+  const next=sess=>{ if(offOn(tomorrow)) return ""; const n=offRank(tomorrow,sess); return n.rest ? ` Tomorrow: rest, ${n.rest}.` : n.list[0] ? ` Tomorrow points to ${nameOf(n.list[0].id)}.` : ""; };
+  if(done) return {id:null, week:true, msg:`${nameOf(done)} is in for today${sp}.`+next(state.sessions)+away};
+  if(!a) return {id:null, week:true, msg:`Rest today${sp}: ${r.out.map(x=>`${nameOf(x.id)}: ${x.why}`).join("; ")}.`+next(state.sessions)};
+  if(r.rest) return {id:null, week:true, msg:`Rest today${sp}: ${r.rest}. Still want to train? ${nameOf(a.id)}.`};
+  const ahead=r.out.filter(x=>OFF_PRIO[x.id]>OFF_PRIO[a.id]).map(x=>`${nameOf(x.id)} waits: ${x.why}.`).join(" ");
+  const trim=a.id==="lower-strength" && volleyDay(tomorrow) ? " Volleyball tomorrow: split squat or lunge and Nordics at 2 sets." : "";
+  return {id:a.id, week:true, msg:`Suggested today: ${nameOf(a.id)}${sp}. Off week, so picked for today: ${a.g>=999?"not logged yet":`last done ${a.g} days ago`}.${ahead?" "+ahead:""}${trim}${b?` Next best: ${nameOf(b.id)}.`:""}`+next(Object.assign({}, state.sessions, {[t]:a.id}))+away};
 }
 
 /* =====================================================================
@@ -1942,7 +2126,7 @@ function weekDay(dstr){ return weekState().ok ? (weekFile.days.find(x=>x.date===
 function volleyOn(dstr){ const x=weekDay(dstr); return x ? (x.sport||[]).some(p=>/volley/.test(p.kind)) : null; }
 const SPORT_NAME={padel:"padel", squash:"squash", beachvolley:"beach volley", volleyball:"volleyball", tennis:"tennis", cycling:"bike ride", running:"run"};
 function sportLabelOn(dstr){
-  const x=weekDay(dstr); if(!x) return sportOn(dstr);
+  const x=weekDay(dstr); if(!x) return weekKind(dstr).off ? null : sportOn(dstr);   /* v16: an off week has no standing sport */
   const l=(x.sport||[]).map(p=>(SPORT_NAME[p.kind]||p.kind)+" "+p.start);
   return l.length ? l.join(" + ") : null;
 }
@@ -1951,10 +2135,11 @@ const toHHMM=v=>String(Math.floor(v/60)).padStart(2,"0")+":"+String(v%60).padSta
 function nowMin(){ const n=new Date(); return n.getHours()*60+n.getMinutes(); }
 /* Where session id goes on dstr: {start, end, fuel}; null = no room that day; undefined = a day the file does not
    cover (the standing week decides). On today a slot counts until it ends. */
-function fitOn(id, dstr){
+function fitOn(id, dstr, loose){
   const x=weekDay(dstr); if(!x) return undefined;
   const now=dstr===ymd() ? nowMin() : null, dw=new Date(dstr+"T12:00").getDay(), lower=id.indexOf("lower")===0;
-  const least=weekFile.min_minutes||45, want=Math.max(least, (dw===0||dw===6) ? (lower?75:60) : 45);
+  const free=dw===0||dw===6||freeDay(dstr);   /* v16: a weekday without work has a weekend day's room, 10:00 to 20:00 */
+  const least=weekFile.min_minutes||45, want=Math.max(least, free ? (lower?75:60) : 45);
   const iv=a=>(a||[]).map(b=>({s:toMin(b.start), e:toMin(b.end,1)}));
   const sport=iv(x.sport), taken=sport.concat(iv(x.busy));
   const fitsDay=(s,e)=>taken.every(b=>e<=b.s || s>=b.e) && (!lower || sport.every(b=>
@@ -1965,8 +2150,8 @@ function fitOn(id, dstr){
   const fits=(s,e)=>(!late || s>=720) && fitsDay(s,e);
   const out=(s,e)=>({start:toHHMM(s), end:toHHMM(e), fuel:sport.length>0});
   for(const w of iv(x.workouts)) if((now===null || now<w.e) && fits(w.s,w.e)) return out(w.s,w.e);
-  const floor=(dw===0||dw===6) ? 600 : 0;   /* his word, 22 Nov: weekend sessions from 10:00; he moves them as he likes */
-  const wins=iv(x.windows).filter(w=>now===null || now<w.e).map(w=>({s:Math.max(w.s,floor), e:w.e})).filter(w=>w.s<w.e);
+  const floor=free && !loose ? 600 : 0;   /* his word, 22 Nov: weekend sessions from 10:00; he moves them as he likes */
+  const wins=(freeDay(dstr) && !loose ? [{s:600,e:1200}] : iv(x.windows)).filter(w=>now===null || now<w.e).map(w=>({s:Math.max(w.s,floor), e:w.e})).filter(w=>w.s<w.e);
   for(const full of [true,false]) for(const w of wins)
     for(let s=w.s; s+(full?want:least)<=w.e; s+=15){ const e=Math.min(s+want, w.e); if(fits(s,e)) return out(s,e); }
   return null;
@@ -1980,6 +2165,7 @@ function weekNote(){
 }
 function ctxOn(dstr){
   const w=windowOn(dstr), c={monFree:!volleyMonday(dstr), padelTue:!!(w&&w.padelTue), thu:dstr>=WEEK_V13_FROM};
+  if(dstr>=SWAP_FROM) c.b2b=true;
   if(c.thu) c.nextMonVolley=volleyMonday(dateShift(-7, ymd(mondayOf(dstr))));   /* the schedule's own answer; the calendar may override it below */
   if(!c.thu || !weekState().ok) return c;
   /* v13.3: what the calendar knows overrides the alternation and the padel window; unknown days keep them */
@@ -1997,10 +2183,11 @@ function sportOn(dstr){
   const dw=new Date(dstr+"T12:00").getDay(), w=windowOn(dstr), pt=!!(w&&w.padelTue);
   if(dw===1) return volleyMonday(dstr) ? "beach volley 18:30" : null;
   if(dw===2) return pt ? "padel 07:00 + squash 17:00" : "squash 17:00";
-  if(dw===3) return dstr>=WEEK_V13_FROM ? null : (lateWednesday(dstr) ? "beach volley 21:30 (late)" : "beach volley (evening)");
+  if(dw===3) return dstr>=BVB_WED_FROM ? "beach volley, most weeks" : dstr>=WEEK_V13_FROM ? null : (lateWednesday(dstr) ? "beach volley 21:30 (late)" : "beach volley (evening)");
   if(dw===5) return pt || dstr>=PADEL_OFF_FROM ? null : "padel 07:00";
   return null;
 }
+const BVB_WED_FROM="2027-01-04";     /* v16, his word 2 Jan: beach on Mondays and, for the most part, Wednesdays; squash Tuesday */
 const PADEL_OFF_FROM="2026-12-21";   /* v15.9, his word 20 Dec: no padel for now. A one-off still comes from the calendar */
 const SPORT_DAYS={1:"beach volley 18:30", 2:"squash 17:00", 3:"beach volley (21:30 every other week)", 5:"padel 07:00"};   /* fallback labels, old week */
 const DAYMAP={1:"upper-vert", 2:"lower-power", 5:"lower-strength", 6:"upper-horiz", 0:"upper-horiz"};                      /* old week */
@@ -2073,7 +2260,7 @@ function planFor(dw, did, gaps, today, c, sportLabel, fits){
   if(pick.indexOf("lower")===0){
     const gap=lowGap(pick);
     /* v13: strength may follow the posterior day by a day or two (a Tuesday or Sunday fallback): that one is concentric */
-    if(v13 && pick==="lower-strength" && gap<3 && gap>=1)
+    if(v13 && pick==="lower-strength" && gap<3 && gap>=(ctx.b2b?2:1))   /* v16: a day between the two leg days */
       return {id:pick, msg:`Suggested today: ${nameOf(pick)}${sport}. ${nameOf("lower-power")} was ${gap} d ago: fine, it was concentric; deadlift as planned.`+tail};
     if(gap<3){
       const alt=due.find(t=>t.indexOf("lower")!==0);
@@ -2119,11 +2306,11 @@ function didForPlan(){
 function suggestion(){
   const off=offOn(ymd());
   if(off) return {id:null, nudge:"", msg:`${OFF_KINDS[off.kind]||"Off"} since ${fmtD(off.from)}: nothing is due. Tap "I'm back" in the Sport card when you are`+(off.kind==="away"?".":off.kind==="injured"?". Train around it if it allows; the amber lines on the cards still apply.":"; the first session back is lighter by itself.")};
-  const ws=weekSuggestion();
+  const t_=ymd(), ws=weekKind(t_).off ? offSuggestion() : weekSuggestion();
   if(ws){ const t=ymd(), f=ws.id ? fitOn(ws.id, t) : null;
     if(f){ ws.at={start:f.start, end:f.end}; ws.msg=ws.msg.replace(nameOf(ws.id)+(sportLabelOn(t)?" (":"."), nameOf(ws.id)+", "+f.start+" to "+f.end+(sportLabelOn(t)?" (":"."));
            if(f.fuel) ws.msg=ws.msg.replace(/(Suggested today: [^.]*\.)/, "$1 Sport today too: eat extra before and through the day."); }
-    ws.weekNote=false; ws.nudge=staleNudge(ws.id); ws.msg+=ws.nudge; return ws; }
+    ws.weekNote=false; ws.nudge=weekKind(t_).off ? "" : staleNudge(ws.id); ws.msg+=ws.nudge; return ws; }
   const dp=didForPlan();
   const t=ymd(), s=planFor(new Date().getDay(), dp.did,
     {"lower-power":daysSince(lastDoneOf("lower-power")), "lower-strength":daysSince(lastDoneOf("lower-strength"))},
@@ -2163,19 +2350,19 @@ function courtLoad(dstr){
   return {min, load:min*7};
 }
 function heavyCourt(dstr){ const c=courtLoad(dstr); return c.min>=150 || c.load>=600; }
-function volleyDay(dstr){ const v=volleyOn(dstr); return v===null ? (weekState().ok ? false : volleyMonday(dstr) && new Date(dstr+"T12:00").getDay()===1) : v; }
+function volleyDay(dstr){ const v=volleyOn(dstr); return v===null ? (weekState().ok || weekKind(dstr).off ? false : volleyMonday(dstr) && new Date(dstr+"T12:00").getDay()===1) : v; }
 /* v15.8: days he wants to train back to back (his note, 20 Dec: every day until the 23rd, then maybe away). In a window an
    empty day costs more than two upper days in a row; every hard rule (leg-day spacing, sport, windows) still holds. */
 const PUSH_WINDOWS=[{from:"2026-12-21", to:"2026-12-23"}], PUSH_COST=8;
-function pushOn(d){ return PUSH_WINDOWS.some(w=>d>=w.from && d<=w.to); }
-function weekPlan(t){
-  t=t||ymd();
+function pushOn(d){ return PUSH_WINDOWS.some(w=>d>=w.from && d<=w.to) || !!awaySoon(d); }   /* v16: also the days before a logged trip */
+function weekPlan(t, sess){
+  t=t||ymd(); sess=sess||state.sessions;      /* v16: planCard may start it on a later day, with the days before assumed done */
   if(!weekState().ok || t<WEEKPLAN_FROM) return null;
-  const days=[]; for(let i=0;i<7;i++){ const d=dateShift(-i,t); if(!weekDay(d)) break; days.push(d); }
+  const days=[]; let cut=false; for(let i=0;i<7;i++){ const d=dateShift(-i,t); if(!weekDay(d)) break; if(weekKind(d).off){ cut=true; break; } days.push(d); }
   if(!days.length) return null;
-  const today=state.sessions[t] && CORE.indexOf(state.sessions[t])>=0 ? state.sessions[t] : null;
+  const today=sess[t] && CORE.indexOf(sess[t])>=0 ? sess[t] : null;
   /* what is already done: every core session of the last 14 days (today's included) */
-  const hist=Object.keys(state.sessions).filter(d=>d<=t && d>=dateShift(14,t) && CORE.indexOf(state.sessions[d])>=0).map(d=>({d, id:state.sessions[d]}));
+  const hist=Object.keys(sess).filter(d=>d<=t && d>=dateShift(14,t) && CORE.indexOf(sess[d])>=0).map(d=>({d, id:sess[d]}));
   const opts={};
   CORE.forEach(id=>{
     opts[id]=[-1];
@@ -2192,13 +2379,14 @@ function weekPlan(t){
       const A=ev[a], B=ev[b], g=dayDiff(A.d,B.d); if(!A.planned && !B.planned) continue; if(g>6) continue;
       if(A.id===B.id && g<3) return Infinity;                                        /* the same session twice inside three days */
       if(A.id==="lower-strength" && B.id==="lower-power" && g<3) return Infinity;      /* strength makes the soreness: 3 days to the posterior day */
-      if(A.id==="lower-power" && B.id==="lower-strength" && g<1) return Infinity;
+      if(A.id==="lower-power" && B.id==="lower-strength" && g<(B.d>=SWAP_FROM?2:1)) return Infinity;   /* v16: both load hamstrings and back */
+      if(g===1 && B.d>=SWAP_FROM && B.id==="upper-vert" && A.id.indexOf("lower")===0) c+=1.5;   /* the swap costs the heavy hip thrust: avoid it when the week has room */
       if(g===1 && UPPER_IDS.indexOf(A.id)>=0 && UPPER_IDS.indexOf(B.id)>=0) c+=pushOn(B.d)?1:5;     /* the same pull, press and arm muscles two days running */
       if(g===1 && HAM_IDS.indexOf(A.id)>=0 && HAM_IDS.indexOf(B.id)>=0) c+=2;         /* hamstrings two days running (his graft side) */
     }
     days.forEach((d,i)=>{ if(pushOn(d) && !used[i] && !(i===0 && today) && ids.some(id=>opts[id].indexOf(i)>=0)) c+=PUSH_COST; });
     for(const id of ids){
-      const i=pl[id], since=daysSince(lastBefore(id, days[0]) || lastDoneOf(id));
+      const i=pl[id], ld=lastBefore(id, days[0]) || lastDoneOf(id), since=ld ? Math.max(0,dayDiff(ld,days[0])) : 999;
       if(i<0){ c+=MISS_COST[id]+(since>=10?5:0); continue; }
       const d=days[i], dw=new Date(d+"T12:00").getDay();
       c+=0.3*i*(1+Math.min(since,28)/7);                                             /* an overdue session wants the early days */
@@ -2213,7 +2401,7 @@ function weekPlan(t){
   rec(0,{});
   if(!best) return null;
   const plan=ids.filter(id=>best.pl[id]>=0).map(id=>({date:days[best.pl[id]], id})).sort((a,b)=>a.date<b.date?-1:1);
-  return {days, plan, today, hist};
+  return {days, plan, today, hist, cut};
 }
 /* why a session is not today: the first rule that keeps it off (for the line in the header) */
 function notTodayWhy(id, wp){
@@ -2222,6 +2410,7 @@ function notTodayWhy(id, wp){
   const near=wp.hist.filter(h=>h.d<t && dayDiff(h.d,t)<=2).sort((a,b)=>a.d<b.d?1:-1);
   const ago=d=>{ const g=dayDiff(d,t); return g===1?"yesterday":g+" days ago"; };
   if(id==="lower-power"){ const s=near.find(h=>h.id==="lower-strength"); if(s) return `${nameOf("lower-strength")} was ${ago(s.d)}, and the posterior day wants three days after it`; }
+  if(id==="lower-strength" && t>=SWAP_FROM){ const p=near.find(h=>h.id==="lower-power" && dayDiff(h.d,t)===1); if(p) return `${nameOf("lower-power")} was yesterday, and both load the hamstrings and the back`; }
   if(UPPER_IDS.indexOf(id)>=0){ const u=near.find(h=>UPPER_IDS.indexOf(h.id)>=0 && dayDiff(h.d,t)===1); if(u) return `${nameOf(u.id)} was yesterday`; }
   return null;
 }
@@ -2231,7 +2420,7 @@ function weekSuggestion(){
   const line=rest.length ? " This week: "+rest.map(p=>`${DOW_SHORT[new Date(p.date+"T12:00").getDay()]} ${nameOf(p.id)}${(f=>f?" "+f.start:"")(fitOn(p.id,p.date))}`).join(" · ")+"." : "";
   const sport=sportLabelOn(t), sp=sport?` (${sport} today)`:"";
   const missing=CORE.filter(id=>id!==wp.today && !wp.plan.some(p=>p.id===id));
-  const miss=missing.length ? ` No room before ${DOW_LONG[new Date(wp.days[wp.days.length-1]+"T12:00").getDay()]} for ${missing.map(nameOf).join(" or ")}: the next calendar week decides.` : "";
+  const miss=wp.cut ? " Then an off week: picked day by day." : missing.length ? ` No room before ${DOW_LONG[new Date(wp.days[wp.days.length-1]+"T12:00").getDay()]} for ${missing.map(nameOf).join(" or ")}: the next calendar week decides.` : "";
   if(wp.today) return {id:null, msg:`${nameOf(wp.today)} is in for today${sp}.`+line+miss, week:true};
   if(first){
     const c=courtLoad(dateShift(1,t)), why = first.id==="lower-power" ? " Concentric work, RDL at RIR 3; the session ends 2 h before any sport." : "";
@@ -2311,6 +2500,13 @@ function renderStrip(){
     pills.push(`<span class="pill warn">court ${fmtMin(c72)} / 3 d</span>`);
     details.push(`<p><b>${fmtMin(c72)} of court sport in three days.</b> That's a big jump load for the knee. Rate it honestly today, and trim lunges and bounds first — keep the wall sits and TKE.</p>`);
   }
+  /* v16: what kind of week this is, and his own word on it */
+  { const k=weekKind(ymd()), nx=weekKind(dateShift(-7)), names=f=>f.map(d=>DOW_SHORT[new Date(d+"T12:00").getDay()]).join(", ");
+    const why=x=>x.by==="you"?"your choice":x.by==="calendar"?`no work ${names(x.free)} in the calendar`:"work Monday to Friday";
+    const btn=x=>`<button data-wk="${x.mon}|${x.off?"std":"off"}">${x.off?"Make it a standard week":"Make it an off week"}</button>`+(x.by==="you"?` <button data-wk="${x.mon}|auto">Let the calendar decide</button>`:"");
+    if(k.off) pills.push(`<span class="pill info">off week</span>`);
+    details.push(`<p><b>This is ${k.off?"an off":"a standard"} week</b> (${why(k)}). ${k.off?"One session at a time, picked each day from what you did last, what matters most and what the calendar holds.":"Sport on the usual days, and the four sessions planned over the week."} ${btn(k)}</p>`);
+    details.push(`<p><b>Next week: ${nx.off?"off":"standard"}</b> (${why(nx)}). ${btn(nx)}</p>`); }
   const sp=syncPill();
   if(sp){ pills.push(`<span class="pill ${sp.cls}">${sp.txt}</span>`); details.push(sp.det); }
   const nAct=actsThisWeek().length;
@@ -2321,6 +2517,8 @@ function renderStrip(){
   det.classList.toggle("hidden", !stripOpen || !details.length);
   el.onclick = ()=>{ stripOpen=!stripOpen; renderStrip(); };
   det.querySelectorAll("[data-fulloff]").forEach(b=>b.addEventListener("click",e=>{ e.stopPropagation(); state.meta.fullUntil=null; save(); renderStrip(); renderDay(); }));
+  det.querySelectorAll("[data-wk]").forEach(b=>b.addEventListener("click",e=>{ e.stopPropagation(); const [mon,v]=b.dataset.wk.split("|");
+    state.weeks=Object.assign({}, state.weeks); if(v==="auto") delete state.weeks[mon]; else state.weeks[mon]=v; save(); renderStrip(); renderDayTabs(); renderDay(); }));
   det.querySelectorAll("[data-deload-start]").forEach(b=>b.addEventListener("click",e=>{
     e.stopPropagation();
     state.meta.deloadUntil=ymd(new Date(Date.now()+6*864e5));
@@ -2378,7 +2576,7 @@ const EFFORT_HOWTO=`<details class="how effortbox"><summary>How hard is each set
   <p><b>Drop set:</b> straight after, about 25% lighter, to failure again. On the last exercise for each muscle of the day.</p>
   <p><b>Never to failure:</b> the lifts that load the knee or the back (hip thrust, split squat, lunge, deadlift, RDL, Nordics) stay at RIR 2 on every set, and so does the triceps while the elbow is on watch. Pull-ups stay at RIR 1: their first set is the one logged.</p></details>`;
 function renderDay(){
-  const d=PROGRAM[curWeek].days[curDay];
+  const d=curDayObj();
   let total=0, doneN=0, extraN=0;
   d.blocks.forEach((blk,bi)=>blk.items.forEach((it,ii)=>{
     const dn=state.done[exKey(d,bi,ii)]===ymd();
@@ -2392,14 +2590,15 @@ function renderDay(){
       <div class="dtitle"><h2>${d.day}</h2><span class="progress">${doneN}/${total} done${extraN?` · +${extraN}`:""}</span></div>
       <div class="pbar"><i style="width:${pct}%"></i></div>
       <p class="eta" id="etaLine"${etaText(d)?"":" hidden"}>${etaText(d)}</p>
-      <p class="dmeta">${d.sport}</p>
-      ${d.note?`<p class="note">${d.note}</p>`:""}
+      ${d.sport?`<p class="dmeta">${d.sport}</p>`:""}
+      ${swapHtml(d)}${d.note?`<p class="note">${d.note}</p>`:""}
       ${EFFORT_HOWTO}
     </div>`;
   html+=readinessHtml(d);
 
   let lineDrawn=false;
   d.blocks.forEach((blk,bi)=>{
+    if(!blk.items.length) return;                 /* v16: a block that rests today keeps its place, not its heading */
     if(blk.opt && !lineDrawn){ lineDrawn=true; html+=`<div class="iftime"><span>If you have time</span></div>`; }
     html+=`<div class="block ${blk.superset?"ss":""} ${blk.opt?"opt":""}"><p class="label">${blk.label}${blk.superset && !/superset|tri-set/i.test(blk.label)?'<span class="ss-badge">Superset</span>':""}</p>`;
     blk.items.forEach((it,ii)=>{ html+=exerciseHtml(d,blk,bi,it,ii); });
@@ -2436,6 +2635,7 @@ function renderDay(){
   });
   elProgram.querySelectorAll("[data-full]").forEach(b=>b.onclick=()=>{ state.meta.fullUntil=dateShift(-FULL_DAYS); save(); renderDay(); renderStrip(); });
   bindSetEdit();
+  elProgram.querySelectorAll("[data-usual]").forEach(b=>b.onclick=()=>{ try{ if(b.dataset.usual==="1") localStorage.setItem(USUAL_KEY, ymd()); else localStorage.removeItem(USUAL_KEY); }catch(e){} renderDay(); });
   elProgram.querySelectorAll("[data-clear]").forEach(b=>b.onclick=()=>{
     const k=b.dataset.clear;
     if(!confirm(`Has a physio cleared your ${STRUCT[k]}? Ramp-ins from flags up to today stop. A new 2+ starts them again.`)) return;
@@ -2709,7 +2909,7 @@ let lvPick={};
 /* v15.8 (his note, 4 Dec): the press and the curl each open with the empty bar × 10. Not logged, ticked like a ramp set; both
    bars before the first work set, so the turn stays on an untouched warm-up until it is ticked or that lift has a set. */
 function warmOpen(blk){
-  const d=PROGRAM[curWeek].days[curDay], bi=d.blocks.indexOf(blk); if(bi<0) return null;
+  const d=curDayObj(), bi=d.blocks.indexOf(blk); if(bi<0) return null;
   const i=blk.items.findIndex((it,ii)=>it.warm && !gateFor(it) && !todayEntry(it.id) && state.done[exKey(d,bi,ii)]!==ymd() && state.done[exKey(d,bi,ii)+"|ramp"]!==ymd());
   return i<0 ? null : blk.items[i].id;
 }
@@ -2862,7 +3062,7 @@ function onStep(e){
 /* the item behind a card key, with its block and index (for rest and superset partners); "Added today" cards have no block */
 function cardCtx(key){
   const m=String(key).match(/^([AB])-([^|]+)\|([^|]+)\|([^|]+)$/); if(!m) return null;
-  const d=PROGRAM[m[1]].days.find(x=>x.id===m[2]); if(!d) return null;
+  const d=dayOf(m[1], m[2]); if(!d) return null;
   if(m[3]==="x"){ const c=catalogItem(m[4]); return c ? {d, blk:{label:"Added today"}, it:c.it, ii:m[4]} : null; }
   const blk=d.blocks[+m[3]]; return blk ? {d, blk, it:blk.items[+m[4]], ii:+m[4]} : null;
 }
@@ -2931,7 +3131,7 @@ function onRamp(b){
 }
 function itemOfKey(key){
   const m=key.match(/^([AB])-([^|]+)\|(\d+)\|(\d+)$/); if(!m) return null;
-  const d=PROGRAM[m[1]].days.find(x=>x.id===m[2]); const b=d&&d.blocks[+m[3]]; return b ? b.items[+m[4]] : null;
+  const d=dayOf(m[1], m[2]), b=d&&d.blocks[+m[3]]; return b ? b.items[+m[4]]||null : null;
 }
 function onDoneToggle(e){
   const key=e.target.getAttribute("data-done"), it=itemOfKey(key), prac=it && it.n===PULLUP_PRACTICE.n;
@@ -3376,7 +3576,7 @@ function etaText(d){
 }
 function refreshEta(){
   const el=document.getElementById("etaLine"); if(!el) return;
-  const t=etaText(PROGRAM[curWeek].days[curDay]); el.textContent=t; el.hidden=!t;
+  const t=etaText(curDayObj()); el.textContent=t; el.hidden=!t;
 }
 let etaTick=null;   /* started by the first rest timer, so a headless run (the cloud plan step) never holds a timer open */
 function ensureEtaTick(){ if(!etaTick) etaTick=setInterval(()=>{ try{ refreshEta(); }catch(e){} }, 30000); }
@@ -3419,7 +3619,7 @@ function buildCheckin(){
   const weeks=Math.max(1,Math.round((Date.now()-new Date(since).getTime())/(7*864e5)));
   L.push("# Training check-in — "+ymd());
   L.push("");
-  L.push(`Block: 4 sessions, a leg lift leads each (${APP_VER}) · week from 16 Nov: Mon posterior · Wed vertical (hip thrust lead) · Thu strength · Sat/Sun horizontal (curl lead) · volleyball every Monday from ${BVB_WEEKLY_FROM} (alternate from ${BVB_MON_ANCHOR}) plus one floating game a week · week ${curWeek} shown · app ${state.meta.app}`);
+  L.push(`Block: 4 sessions, a leg lift leads each (${APP_VER}) · week from 16 Nov: Mon posterior · Wed vertical (hip thrust lead) · Thu strength · Sat/Sun horizontal (curl lead) · volleyball every Monday from ${BVB_WEEKLY_FROM} (alternate from ${BVB_MON_ANCHOR}) and most Wednesdays, squash Tuesday · week ${curWeek} shown · app ${state.meta.app}`);
   const d28=days.filter(d=>d>=dateShift(27));
   L.push(`Adherence: ${days.length} sessions since ${since} (~${round1(days.length/weeks)}/week, target 4) · last 28 d: ${d28.length} (${round1(d28.length/4)}/week)`);
   { const from28=dateShift(27), off28=offDaysBetween(from28, ymd()), per=(state.off||[]).filter(o=>!o.to || o.to>=dateShift(89));
@@ -3431,6 +3631,10 @@ function buildCheckin(){
     L.push(`Sessions (28 d): ${CORE.map(id=>`${nameOf(id)} ${d28.filter(d=>state.sessions[d]===id).length}`).join(" · ")} · ${round1(lifts.reduce((s,x)=>s+x,0)/lifts.length)} working lifts logged per session`);
   }
   L.push(`Fatigue: ${fatigueScore()} of ${FATIGUE_DUE} (decayed work, 21-day half-life; ≈${sessionsSinceAnchor()} full sessions since the last reset)${fatigueDue()?" — deload due":""}${reEntry()?" — re-entry":""}`);
+  { const k=weekKind(ymd()), own=Object.keys(state.weeks||{}).sort().slice(-6).map(m=>`${m} ${state.weeks[m]==="off"?"off":"standard"}`);
+    const b2b=sessionDates().filter(d=>d>=dateShift(27) && d>=SWAP_FROM && state.sessions[dateShift(1,d)]).map(d=>`${d} ${nameOf(state.sessions[d])} after ${nameOf(state.sessions[dateShift(1,d)])}`);
+    L.push(`Week type: ${k.off?"off week":"standard week"}${k.by?` (${k.by==="you"?"his choice":"calendar"})`:""}${own.length?" · set by him: "+own.join(", "):""}`);
+    if(b2b.length) L.push("Back to back (28 d): "+b2b.join("; ")); }
   const pc=pracCount(28); if(pc.of) L.push(`Pull-up practice: ticked on ${pc.done} of ${pc.of} non-vertical sessions (28 d)`);
   const lc=leadCount(28); if(lc.of) L.push(`Leg lead: logged on ${lc.done} of ${lc.of} upper sessions (28 d)`);
   const ramps=catalog().filter(c=>c.where!=="retired").map(c=>({c, r:rampFor(c.it)||seedFor(c.it)})).filter(x=>x.r);
@@ -3726,6 +3930,8 @@ const KEYED={
   bw:       st=>new Map((st.bw||[]).map(b=>[String(b.ts), b])),
   extra:    st=>{ const m=new Map(); Object.keys(st.extra||{}).forEach(d=>(st.extra[d]||[]).forEach(x=>m.set(d+"|"+x.day+"|"+x.id, {d,x}))); return m; },
   prac:     st=>new Map(Object.entries(st.prac||{})),
+  weeks:    st=>new Map(Object.entries(st.weeks||{})),
+  free:     st=>new Map(Object.entries(st.free||{})),
   off:      st=>new Map((st.off||[]).map(o=>[String(o.ts), o])),
   ideas:    st=>new Map((st.ideas||[]).map(o=>[String(o.ts), o]))
 };
@@ -3793,19 +3999,19 @@ function mergeState(L, R, B){
    v13.3: on days a fresh week.json covers, an entry also has "start" and "end" (HH:MM, the slot from fitOn) and
    "fuel": true when the day has sport. Days the calendar does not cover keep the standing week and carry no times. */
 var PLAN_PATH="plan.json", PLAN_DAYS=14, _planP=Promise.resolve();
-const PLAN_SHORT={seatedcurl:"Seated curl", nordic:"Nordics", slrdl:"SL-RDL", "bstance-rdl":"B-stance RDL", sldl:"Stiff-legged deadlift", hipthrust:"Hip thrust", lyingcurl:"Lying curl", rfess:"Bulgarian split squat", revlunge:"Reverse lunge"};
+const PLAN_SHORT={seatedcurl:"Seated curl", nordic:"Nordics", slrdl:"SL-RDL", "bstance-rdl":"B-stance RDL", sldl:"Stiff-legged deadlift", hipthrust:"Hip thrust", lyingcurl:"Lying curl", rfess:"Bulgarian split squat", revlunge:"Reverse lunge", "legext-tempo":"Leg extension, light"};
 const PLAN_DOW=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
 function weekOn(dstr){
   const bs=new Date(state.meta.blockStart+"T00:00:00"), w=Math.floor((new Date(dstr+"T12:00").getTime()-bs.getTime())/(7*864e5));
   return (w<0 || w%2===0) ? "A" : "B";
 }
-function planLead(id, dstr){
-  const day=PROGRAM[weekOn(dstr)].days.find(x=>x.id===id); if(!day) return null;
-  for(const b of day.blocks){ if(b.opt) continue; for(const it of b.items){ if(it.id && it.type!=="none" && !NOT_WORK.includes(it.id)) return it; } }
+function planLead(id, dstr, sim){
+  const day=dayOf(weekOn(dstr), id, dstr, sim); if(!day) return null;
+  for(const b of day.blocks){ if(b.opt) continue; for(const it of b.items){ if(it.id && it.type!=="none" && (it.lead || !NOT_WORK.includes(it.id))) return it; } }
   return null;
 }
-function planOpens(id, dstr){
-  const it=planLead(id, dstr); if(!it) return null;
+function planOpens(id, dstr, sim){
+  const it=planLead(id, dstr, sim); if(!it) return null;
   const n=PLAN_SHORT[it.id] || it.n.split(/ — | \(/)[0];
   if(gateFor(it)) return n;                                   /* gated today: the name only, no load */
   let t=null; try{ t=target(it); }catch(e){ t=null; }
@@ -3821,7 +4027,7 @@ function planReason(id, dw, dstr, c, lastLower){
 function planCard(){
   const t=ymd(), sim=Object.assign({}, state.sessions), days=[], opened={}, wk=weekState().ok;
   /* v15.4: on the days the calendar covers, the week plan places the sessions; after them the day-by-day walk goes on */
-  const wp=weekPlan(t), wpDays=wp ? new Set(wp.days) : new Set(), wpOn={}; if(wp) wp.plan.forEach(p=>{ wpOn[p.date]=p.id; });
+  const wpDays=new Set(), wpOn={}, wpFrom=d=>{ const wp=weekPlan(d,sim); if(wp){ wp.days.forEach(x=>wpDays.add(x)); wp.plan.forEach(p=>{ wpOn[p.date]=p.id; }); } };
   const lastOf=(id,d)=>{ const ds=Object.keys(sim).filter(x=>sim[x]===id && x<=d).sort(); return ds.length?ds[ds.length-1]:null; };
   for(let i=0;i<PLAN_DAYS;i++){
     const d=dateShift(-i,t), dw=new Date(d+"T12:00").getDay();
@@ -3831,13 +4037,16 @@ function planCard(){
     if(c.thu && lp && lp<mon && lp>=dateShift(2,mon) && did.indexOf("lower-power")<0) did=did.concat("lower-power");   /* as didForPlan() */
     const gap=id=>{ const l=lastOf(id,d); return l?dayDiff(l,d):999; };
     const logged=(i===0 && sim[d] && CORE.indexOf(sim[d])>=0) ? sim[d] : null;   /* only today can already be logged */
-    const id=logged || (wpDays.has(d) ? (wpOn[d]||null) : null) || (wpDays.has(d) ? null : planFor(dw, did, {"lower-power":gap("lower-power"), "lower-strength":gap("lower-strength")}, sim[d]||null, c, sportLabelOn(d), wk ? fitsFor(d) : undefined).id);
+    /* v16: in an off week each day is picked on its own, as the header will on the day; a standard stretch is planned whole */
+    const offWk=weekKind(d).off, pick=offWk && !logged ? offRank(d,sim) : null;
+    if(!offWk && !wpDays.has(d) && weekDay(d)) wpFrom(d);
+    const id=logged || (offWk ? (pick.rest || !pick.list.length ? null : pick.list[0].id) : null) || (offWk ? null : wpDays.has(d) ? (wpOn[d]||null) : null) || (offWk || wpDays.has(d) ? null : planFor(dw, did, {"lower-power":gap("lower-power"), "lower-strength":gap("lower-strength")}, sim[d]||null, c, sportLabelOn(d), wk ? fitsFor(d) : undefined).id);
     if(!id) continue;
     const e={date:d, session:nameOf(id)};
-    if(!logged && !opened[id]){ const o=planOpens(id,d); if(o) e.opens=o; opened[id]=1; }
+    if(!logged && !opened[id]){ const o=planOpens(id,d,sim); if(o) e.opens=o; opened[id]=1; }
     const f=logged ? null : fitOn(id,d);                      /* v13.3: start and end, only on days the calendar week covers */
     if(f){ e.start=f.start; e.end=f.end; if(f.fuel) e.fuel=true; }
-    e.reason = logged ? "Logged today" : wpDays.has(d) ? weekReason(id, d) : planReason(id, dw, d, c, id==="lower-strength" ? lp : null);
+    e.reason = logged ? "Logged today" : offWk ? DOW_LONG[dw]+", off week: picked day by day" : wpDays.has(d) ? weekReason(id, d) : planReason(id, dw, d, c, id==="lower-strength" ? lp : null);
     e.hold=false; days.push(e); sim[d]=id;
   }
   const r=activeReady(), f=k=>(r && (r[k]||0)>=2) ? 1 : 0;
@@ -3862,9 +4071,9 @@ async function pullWeek(){
   try{
     const f=await ghGet(WEEK_PATH);
     if(f.content){ let w=null; try{ w=JSON.parse(f.content); }catch(e){ w=null; }
-      if(validWeek(w)){ weekFile=w; try{ localStorage.setItem(WEEK_KEY, JSON.stringify(w)); }catch(e){} } }
+      if(validWeek(w)){ weekFile=w; try{ localStorage.setItem(WEEK_KEY, JSON.stringify(w)); }catch(e){} rememberFree(); } }
   }catch(e){ /* offline or no access: never the state sync's problem */ }
-  try{ renderDayTabs(); }catch(e){}
+  try{ renderDayTabs(); renderStrip(); }catch(e){}
 }
 function planSoon(){ _planP=_planP.then(pullWeek, pullWeek).then(pushPlan, pushPlan); }
 
